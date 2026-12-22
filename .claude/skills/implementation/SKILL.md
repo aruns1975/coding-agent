@@ -35,7 +35,8 @@ With no argument: `scaffold` if there's no `pom.xml`/`pyproject.toml`, otherwise
    | controller / router, DTOs | rest-api, request-context-headers | fastapi-api, request-context-headers |
    | service / use case | error-handling, operation-events, authentication | error-handling, operation-events, authentication |
    | retryable step (DB tx, HTTP, Kafka) | retry, error-handling | retry, error-handling |
-   | entity, repository, migration | persistence-jpa | persistence |
+   | entity, repository | persistence-jpa | persistence |
+   | SQL in `packaging/sql` | ../common/database-schema | ../common/database-schema |
    | outbound client | http-clients, retry | async-concurrency, retry |
    | parallel / async work, listeners | concurrency, task-executor, operation-events | async-concurrency, context-propagation, operation-events |
    | config properties | configuration | configuration |
@@ -73,15 +74,34 @@ Follow the INDEX row "Scaffold a new service" in order. Create from the docs' te
   auth, health, metrics) and `common/` (errors, events from `templates/common/events.py`,
   outcome_logging, retry, schemas), plus `test_event_rules`.
 
-Then follow the `packaging` skill in mode `init`. A scaffold must pass the quality gate (Step 5)
+If the service has a database, create the `packaging/sql` skeleton from
+`.claude/references/common/templates/sql/`: `properties.yaml` (schema), `changelog.yaml`,
+`changelog-test.yaml`, `run-liquibase.sh` and the whole `admin/` folder. Then follow the `packaging`
+skill in mode `init`. A scaffold must pass the quality gate (Step 5)
 before any use case is added.
 
 ## Step 3 — Implement (modes `UC-…` and `change`)
 
 Work in this order for each use case, so each layer compiles against the one below it:
 
-1. **Schema:** a migration (Flyway or Alembic) for new or changed entities in `entities.md`.
-   Never edit a merged migration.
+1. **Schema (SQL first):** generate the Liquibase SQL in `packaging/sql` from `entities.md` and
+   `entity_relationship.md`, following `common/database-schema.md` and its templates:
+
+   | Design element | File | What goes in it |
+   |---|---|---|
+   | enum / state type of an entity | `01_types/<type>.sql` | `CREATE TYPE`, owner, `USAGE` grants |
+   | sequence-backed attribute | `02_sequences/<sequence>.sql` | `CREATE SEQUENCE`, owner, `USAGE, SELECT` → app, `SELECT` → read-only/support |
+   | entity `E-xx` | `03_tables/<table>.sql` | columns, PK, UNIQUE, CHECK, NOT NULL, comment, owner, `SELECT, INSERT, UPDATE, DELETE` → app, `SELECT` → read-only/support |
+   | entity's "Indexes" rows + every FK column | `04_indexes/<table>_indexes.sql` | one `CREATE INDEX` per row, commented with the query it serves |
+   | relationship `R-xx` (FK owner side) | `90_reference/<table>_fk.sql` | `ADD CONSTRAINT fk_…` with the R-xx delete behaviour |
+
+   - **New object:** create its file with changeset `-001-create`.
+   - **Changed object:** **append** the next changeset (`-00n-<desc>`) to its existing file.
+     Never edit a released changeset. Destructive changes use expand → contract (C-SQL-09).
+     Indexes and FKs on populated tables are added online (C-SQL-10).
+   - Every changeset carries the ticket ID in `--comment:` and has a `--rollback`.
+   - Change the entity/model and the SQL in the same run, so `ddl-auto: validate` (Java) and the
+     integration tests (both languages, built from `changelog-test.yaml`) prove they agree.
 2. **Domain:** entities, value objects, state enums, and invariants from the `BR`s.
 3. **Persistence:** repositories, projections, tenant-filtered queries.
 4. **Steps and clients:** `@HttpExchange` clients, retryable step beans (one transaction or one
@@ -123,7 +143,8 @@ Testcontainers) is unavailable, say exactly which part of the gate didn't run. N
 ## Step 6 — Self-review and packaging
 
 1. Go through the **Review checklist** of every doc you loaded, against the changed files. Fix
-   misses.
+   misses. For SQL, also check that every new table, sequence and type file has its owner and all
+   three grant lines, and that no FK appears outside `90_reference`.
 2. If config properties, secrets, API base paths, ports or the runtime version changed, follow the
    `packaging` skill in mode `sync`.
 
@@ -131,7 +152,7 @@ Testcontainers) is unavailable, say exactly which part of the gate didn't run. N
 
 Keep it to 12 lines or fewer:
 - the mode, and the UCs/SCs implemented,
-- the files created or changed (grouped by layer),
+- the files created or changed (grouped by layer, including `packaging/sql`),
 - the tests added, and the gate result with the commands run,
 - the dependencies added, and any packaging changes,
 - deviations from the LLD and standard conflicts (with rule IDs),

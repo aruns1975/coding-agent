@@ -47,6 +47,7 @@ Templates (copy, then fill `{{…}}`) are in `.claude/references/common/template
 | C-HELM-11 | MUST | Memory request = memory limit. No CPU limit (it throttles the JVM and event loop). Java requests at least `1` CPU. |
 | C-HELM-12 | MUST | Java `JAVA_TOOL_OPTIONS` **replaces** the image's value, so it repeats the image baseline (`MaxRAMPercentage`, `ExitOnOutOfMemoryError`, `java.io.tmpdir=/tmp`) and names the GC explicitly. No `-Xmx`, no `UseContainerSupport` (it's the default), and no ZGC-only flags without `-XX:+UseZGC`. |
 | C-HELM-13 | MUST | Ingress paths are the API paths (`/api/v1/<resources>`, J-API-01), with no context-path prefix. Preview hosts are `<host>-preview`. |
+| C-HELM-15 | MUST | Database changes (`packaging/sql/changelog.yaml`, C-SQL-12) are applied by a Liquibase job **before** the new version rolls out, using the migration user's credentials from the secret store. The application's own credentials are `app_role` only and cannot run DDL. |
 | C-HELM-14 | MUST | CI runs `packaging/deployment/validate.sh` on every change. It renders each cloud × env with the pinned chart and fails on a sentinel or an invalid manifest. |
 
 ## Rules — Argo CD Applications

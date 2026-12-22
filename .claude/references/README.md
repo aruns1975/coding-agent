@@ -17,9 +17,12 @@ needs, and load only those.
 ├── python/                       ← Python 3.13 + FastAPI + uv
 │   ├── INDEX.md
 │   └── *.md
-└── common/                       ← language-independent (deployment); linked from both INDEX files
-    ├── helm-deployment.md
-    └── templates/deployment/     ← copy-ready Helm value files, Argo CD Application, validate.sh
+└── common/                       ← language-independent; linked from both INDEX files
+    ├── helm-deployment.md        ← packaging/deployment (Helm values, Argo CD)
+    ├── database-schema.md        ← packaging/sql (Liquibase, roles, grants)
+    └── templates/
+        ├── deployment/           ← copy-ready Helm value files, Argo CD Application, validate.sh
+        └── sql/                  ← copy-ready Liquibase changelogs and per-object SQL files
 ```
 
 ## Loading protocol (for skills and agents)

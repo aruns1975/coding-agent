@@ -113,6 +113,13 @@ class {{Feature}}FlowIT {
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
 
+    @DynamicPropertySource                                   // C-SQL-14: schema from packaging/sql
+    static void liquibase(DynamicPropertyRegistry registry) {
+        registry.add("spring.liquibase.change-log", () -> "file:packaging/sql/changelog-test.yaml");
+        registry.add("spring.liquibase.parameters.migration_user", postgres::getUsername);
+        registry.add("spring.liquibase.parameters.app_user", postgres::getUsername);
+    }
+
     @Autowired {{Feature}}Repository repository;
 
     @Test
@@ -124,8 +131,9 @@ class {{Feature}}FlowIT {
 }
 ```
 
-Test deps: `spring-boot-starter-*-test` for each starter used, plus `spring-boot-testcontainers`
-and `testcontainers-postgresql` (`org.testcontainers.postgresql.PostgreSQLContainer`, Testcontainers 2.x).
+Test deps: `spring-boot-starter-*-test` for each starter used, plus `spring-boot-testcontainers`,
+`testcontainers-postgresql` (`org.testcontainers.postgresql.PostgreSQLContainer`, Testcontainers 2.x) and
+`spring-boot-starter-liquibase` in **test scope only**, so Liquibase never runs at application startup (J-JPA-01).
 
 ## Review checklist
 

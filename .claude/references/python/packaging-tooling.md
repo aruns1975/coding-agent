@@ -41,7 +41,6 @@ dependencies = [
     "structlog>=24.1",
     "sqlalchemy[asyncio]>=2.0",
     "asyncpg>=0.29",
-    "alembic>=1.13",
     "tenacity>=9.0",
     "prometheus-client>=0.20",
     "pyjwt[crypto]>=2.8",

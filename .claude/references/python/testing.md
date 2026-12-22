@@ -110,30 +110,50 @@ async def test_create_rejects_invalid_body(client: httpx.AsyncClient, body: dict
     assert resp.json()["code"] == "VALIDATION_FAILED"
 ```
 
-## Template — Postgres integration fixture
+## Template — Postgres integration fixture (schema from `packaging/sql`, C-SQL-14)
 
 ```python
 from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
 
 import pytest
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from testcontainers.core.container import DockerContainer
+from testcontainers.core.network import Network
 from testcontainers.postgres import PostgresContainer
 
-from {{package}}.core.db import Base
+SQL_DIR = Path(__file__).resolve().parents[1] / "packaging" / "sql"
+SCHEMA = "{{schema}}"
+LIQUIBASE_IMAGE = "liquibase/liquibase:{{liquibase-version}}"
+_TRUNCATE_ALL = f"""DO $$ DECLARE t text; BEGIN
+  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = '{SCHEMA}' AND tablename NOT LIKE 'databasechangelog%'
+  LOOP EXECUTE format('TRUNCATE %I.%I CASCADE', '{SCHEMA}', t); END LOOP; END $$"""
 
 
 @pytest.fixture(scope="session")
 def pg_url() -> Iterator[str]:
-    with PostgresContainer("postgres:17-alpine", driver="asyncpg") as pg:
+    with Network() as net, PostgresContainer("postgres:17-alpine", driver="asyncpg") \
+            .with_network(net).with_network_aliases("db") as pg:
+        jdbc = f"jdbc:postgresql://db:5432/{pg.dbname}"
+        liquibase = DockerContainer(LIQUIBASE_IMAGE).with_network(net) \
+            .with_volume_mapping(str(SQL_DIR), "/liquibase/changelog", "ro") \
+            .with_command(f"--search-path=/liquibase/changelog --changelog-file=changelog-test.yaml --url={jdbc} "
+                          f"--username={pg.username} --password={pg.password} update "
+                          f"-Dmigration_user={pg.username} -Dapp_user={pg.username}")
+        liquibase.start()
+        exit_code = liquibase.get_wrapped_container().wait()["StatusCode"]
+        logs = liquibase.get_logs()
+        liquibase.stop()
+        assert exit_code == 0, logs
         yield pg.get_connection_url()
 
 
 @pytest.fixture
 async def session(pg_url: str) -> AsyncIterator[AsyncSession]:
-    engine = create_async_engine(pg_url)
+    engine = create_async_engine(pg_url, connect_args={"server_settings": {"search_path": SCHEMA}})
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
-        await conn.run_sync(Base.metadata.create_all)
+        await conn.execute(text(_TRUNCATE_ALL))                   # clean state, schema untouched
     async with async_sessionmaker(engine, expire_on_commit=False)() as s:
         yield s
     await engine.dispose()

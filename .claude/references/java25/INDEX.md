@@ -27,7 +27,8 @@ Preview features (`--enable-preview`) are **not** allowed in production code unl
 | [request-context-headers.md](request-context-headers.md) | HDR | Standard headers: `X-Request-Id`, `X-Source-System`, `X-Tenant-Id`, `X-Requested-By`. Trust, formats, outbound rules | endpoints / outbound calls |
 | [context-propagation.md](context-propagation.md) | CTX | `ScopedValue` request context, filter, outbound headers | new service / cross-thread context |
 | [http-clients.md](http-clients.md) | HTTP | `@HttpExchange` interfaces, `@ImportHttpServices`, timeouts | calling other services |
-| [persistence-jpa.md](persistence-jpa.md) | JPA | Entities, repositories, transactions, Flyway, N+1 | database work |
+| [persistence-jpa.md](persistence-jpa.md) | JPA | Entities, repositories, transactions, N+1 | database work |
+| [../common/database-schema.md](../common/database-schema.md) | SQL | Liquibase SQL in `packaging/sql`: types, sequences, tables, indexes, FKs, roles and grants | any schema change |
 | [observability.md](observability.md) | OBS | Standard log fields, constant messages, outcome logging, metrics, health probes | always for services |
 | [testing.md](testing.md) | TEST | Unit, slice, integration tests, Testcontainers, coverage | writing tests |
 | [authentication.md](authentication.md) | AUTH | JWT resource server, `Caller` principal, method security, security context on worker threads | new service / auth / permissions |
@@ -39,13 +40,13 @@ Preview features (`--enable-preview`) are **not** allowed in production code unl
 
 | Task | Load (in order) |
 |---|---|
-| Scaffold a new service | language-features, code-style, project-structure, maven-build, configuration, task-executor, authentication, request-context-headers, context-propagation, observability, operation-events-infra, container-image, ../common/helm-deployment |
+| Scaffold a new service | language-features, code-style, project-structure, maven-build, configuration, task-executor, authentication, request-context-headers, context-propagation, observability, operation-events-infra, container-image, ../common/helm-deployment, ../common/database-schema |
 | Add a REST endpoint | language-features, code-style, rest-api, request-context-headers, authentication, error-handling, testing |
 | Add or change permissions / roles | authentication, security |
 | Call another service over HTTP | http-clients, error-handling, retry, request-context-headers |
 | Add a retryable step (DB transaction, HTTP, Kafka, cache) | retry, error-handling, operation-events |
 | Publish or react to an operation's outcome | operation-events, task-executor |
-| Add an entity / query / migration | persistence-jpa, code-style, retry, testing |
+| Add an entity / query / migration | ../common/database-schema, persistence-jpa, code-style, retry, testing |
 | Parallelise / fan-out work | concurrency, task-executor, error-handling |
 | Add a cross-thread concern (MDC, security, metrics) | task-executor, context-propagation |
 | Add or change config | configuration, security |

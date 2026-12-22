@@ -31,7 +31,8 @@ deleted as a unit. Cross-cutting infrastructure lives in a small number of share
 ├── pom.xml
 ├── packaging/
 │   ├── docker/                  ← Dockerfile, Dockerfile.dockerignore, build-image.sh (container-image.md)
-│   └── deployment/              ← Helm values per cloud/env + Argo CD applications (common/helm-deployment.md)
+│   ├── deployment/              ← Helm values per cloud/env + Argo CD applications (common/helm-deployment.md)
+│   └── sql/                     ← Liquibase SQL: admin, 01_types … 90_reference (common/database-schema.md)
 ├── src/main/java/{{base/package/path}}/
 │   ├── {{App}}Application.java
 │   ├── config/                    ← @Configuration, @ConfigurationProperties records
@@ -46,8 +47,7 @@ deleted as a unit. Cross-cutting infrastructure lives in a small number of share
 │       ├── persistence/           ← ShipmentRepository
 │       └── client/                ← outbound @HttpExchange interfaces used only by this feature
 ├── src/main/resources/
-│   ├── application.yaml
-│   └── db/migration/              ← Flyway V{n}__{desc}.sql
+│   └── application.yaml
 └── src/test/java/…                ← mirrors main; *Test (unit) and *IT (integration)
 ```
 

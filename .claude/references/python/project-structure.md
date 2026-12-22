@@ -32,9 +32,8 @@ repository. Cross-cutting infrastructure lives in `core/` and `common/`.
 ├── uv.lock
 ├── packaging/
 │   ├── docker/                   ← Dockerfile, Dockerfile.dockerignore, build-image.sh (container-image.md)
-│   └── deployment/               ← Helm values per cloud/env + Argo CD applications (common/helm-deployment.md)
-├── alembic.ini
-├── migrations/                     ← Alembic env + versions/
+│   ├── deployment/               ← Helm values per cloud/env + Argo CD applications (common/helm-deployment.md)
+│   └── sql/                      ← Liquibase SQL: admin, 01_types … 90_reference (common/database-schema.md)
 ├── src/{{package}}/
 │   ├── __init__.py
 │   ├── main.py                     ← create_app(), lifespan

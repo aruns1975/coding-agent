@@ -136,7 +136,9 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: validate
+      ddl-auto: validate           # schema comes from packaging/sql (C-SQL-13)
+    properties:
+      hibernate.default_schema: ${DB_SCHEMA:{{schema}}}
 
 management:
   server:

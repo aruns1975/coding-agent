@@ -1,0 +1,8 @@
+# packaging/sql/properties.yaml — changelog parameters shared by every changelog (C-SQL-03).
+# The first definition wins, so a -D<name>=<value> on the CLI (or spring.liquibase.parameters.*) overrides these.
+databaseChangeLog:
+  - property: { name: schema, value: "{{schema}}" }
+  - property: { name: owner_role, value: owner_role }          # prefix all four if services share a cluster (C-SQL-11)
+  - property: { name: app_role, value: app_role }
+  - property: { name: read_only_role, value: read_only_role }
+  - property: { name: support_role, value: support_role }
