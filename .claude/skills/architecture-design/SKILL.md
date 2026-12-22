@@ -33,10 +33,10 @@ from a ticket directly.
    | Design area | Java docs | Python docs |
    |---|---|---|
    | Packages, layering | project-structure | project-structure |
-   | REST contract | rest-api, request-context-headers | fastapi-api |
-   | Errors, retryability | error-handling, retry | error-handling |
-   | Events | operation-events | — |
-   | Security, tenancy | authentication, security | security |
+   | REST contract | rest-api, request-context-headers | fastapi-api, request-context-headers |
+   | Errors, retryability | error-handling, retry | error-handling, retry |
+   | Events | operation-events | operation-events |
+   | Security, tenancy | authentication, security | authentication, security |
    | Persistence | persistence-jpa | persistence |
    | Outbound calls | http-clients | async-concurrency |
    | Deployment | container-image, ../common/helm-deployment | container-image, ../common/helm-deployment |

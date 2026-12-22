@@ -32,12 +32,12 @@ With no argument: `scaffold` if there's no `pom.xml`/`pyproject.toml`, otherwise
    | Writing… | Load (Java) | Load (Python) |
    |---|---|---|
    | any code | language-features, code-style (always) | language-features, code-style, type-safety (always) |
-   | controller / router, DTOs | rest-api, request-context-headers | fastapi-api |
-   | service / use case | error-handling, operation-events, authentication | error-handling, security |
-   | retryable step (DB tx, HTTP, Kafka) | retry, error-handling | error-handling, async-concurrency |
+   | controller / router, DTOs | rest-api, request-context-headers | fastapi-api, request-context-headers |
+   | service / use case | error-handling, operation-events, authentication | error-handling, operation-events, authentication |
+   | retryable step (DB tx, HTTP, Kafka) | retry, error-handling | retry, error-handling |
    | entity, repository, migration | persistence-jpa | persistence |
-   | outbound client | http-clients, retry | async-concurrency |
-   | parallel / async work, listeners | concurrency, task-executor, operation-events | async-concurrency |
+   | outbound client | http-clients, retry | async-concurrency, retry |
+   | parallel / async work, listeners | concurrency, task-executor, operation-events | async-concurrency, context-propagation, operation-events |
    | config properties | configuration | configuration |
    | logs, metrics | observability | observability |
    | tests | testing | testing |
@@ -69,8 +69,9 @@ Follow the INDEX row "Scaffold a new service" in order. Create from the docs' te
   - `common/events` (operation-events-infra)
   - `common/retry`
   - `ConfigurationRulesTest` and `EventRulesTest`
-- **Infrastructure (Python):** `core/` (settings, logging, db, http, auth, health, metrics,
-  middleware) and `common/` (errors, schemas).
+- **Infrastructure (Python):** `core/` (settings, logging, db, http, context, context_middleware,
+  auth, health, metrics) and `common/` (errors, events from `templates/common/events.py`,
+  outcome_logging, retry, schemas), plus `test_event_rules`.
 
 Then follow the `packaging` skill in mode `init`. A scaffold must pass the quality gate (Step 5)
 before any use case is added.
