@@ -13,7 +13,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
 from .gitops import RUN_DIR, Git, repo_root, slugify
-from .graph import compile_graph
+from .graph import compile_graph, graph_document
 from .render import answers_template, render_pending, render_summary
 from .runner import make_runner, say
 from .state import JIRA_PATTERN, PHASE_NAMES, WorkflowError
@@ -261,6 +261,16 @@ def cmd_resume(args: argparse.Namespace, repo: Path) -> int:
         return session.advance(None)
 
 
+def cmd_graph(args: argparse.Namespace, repo: Path) -> int:
+    document = graph_document()
+    if args.output:
+        Path(args.output).write_text(document, encoding="utf-8")
+        say(f"wrote {args.output}")
+    else:
+        say(document)
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="sdlc-workflow", description=__doc__)
     root.add_argument("--repo", default=".", help="service repository (default: current dir)")
@@ -307,6 +317,10 @@ def parser() -> argparse.ArgumentParser:
     resume = sub.add_parser("resume", help="continue a run that stopped on an error")
     resume.add_argument("jira")
     resume.set_defaults(func=cmd_resume)
+
+    graph = sub.add_parser("graph", help="print the workflow graph as a Mermaid diagram")
+    graph.add_argument("--output", help="write to this file instead of stdout")
+    graph.set_defaults(func=cmd_graph)
     return root
 
 

@@ -18,6 +18,11 @@ start.sh ─► setup (branch <JIRA>/<slug>, ignore .workflow/)
              abort.sh "reason"  → finish (aborted)
 ```
 
+The exact node graph, as LangGraph draws it from the compiled code, is in
+[docs/graph.md](docs/graph.md). Regenerate it with `uv run sdlc-workflow graph --output docs/graph.md`
+whenever the graph changes; a test fails if it is out of date. The repository
+[README](../../README.md) has a phase-level diagram.
+
 ## Use
 
 Run from inside the service repository. Requires `uv` and a logged-in Claude Code.

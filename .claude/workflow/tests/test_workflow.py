@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from sdlc_workflow.cli import main
+from sdlc_workflow.graph import graph_document
 
 JIRA = "ABC-42"
 
@@ -101,3 +102,8 @@ def test_abort_and_restart(repo: Path) -> None:
 
 def test_rejects_bad_ticket(repo: Path) -> None:
     assert run(repo, "start", "abc-1", "--requirement", "x") == 2
+
+
+def test_graph_diagram_is_current() -> None:
+    committed = Path(__file__).parent.parent / "docs" / "graph.md"
+    assert committed.read_text() == graph_document(), "regenerate: sdlc-workflow graph --output docs/graph.md"

@@ -23,7 +23,7 @@ from langgraph.types import Checkpointer, Command, interrupt
 
 from . import prompts
 from .gitops import RUN_DIR, Git
-from .runner import AgentRunner, AgentTask
+from .runner import AgentRunner, AgentTask, FakeRunner
 from .state import (
     IT_RUN,
     PHASE_BY_NAME,
@@ -248,3 +248,15 @@ def compile_graph(
     runner: AgentRunner, git: Git, checkpointer: Checkpointer
 ) -> CompiledStateGraph[WorkflowState, None, WorkflowState, WorkflowState]:
     return build_graph(runner, git).compile(checkpointer=checkpointer)
+
+
+def graph_document() -> str:
+    """Markdown with the Mermaid diagram LangGraph draws for the compiled graph (docs/graph.md)."""
+    compiled = build_graph(FakeRunner(), Git(Path())).compile()
+    return (
+        "# Workflow graph\n\n"
+        "Generated from the compiled LangGraph by `sdlc-workflow graph --output docs/graph.md`; "
+        "do not edit by hand. Solid edges are fixed; dashed edges are routing decisions "
+        "(`clarify` and `gate` return `Command(goto=...)`, `coding` loops once per use case).\n\n"
+        f"```mermaid\n{compiled.get_graph().draw_mermaid().strip()}\n```\n"
+    )
