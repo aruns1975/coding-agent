@@ -31,13 +31,15 @@ Preview features (`--enable-preview`) are **not** allowed in production code unl
 | [observability.md](observability.md) | OBS | Standard log fields, constant messages, outcome logging, metrics, health probes | always for services |
 | [testing.md](testing.md) | TEST | Unit, slice, integration tests, Testcontainers, coverage | writing tests |
 | [authentication.md](authentication.md) | AUTH | JWT resource server, `Caller` principal, method security, security context on worker threads | new service / auth / permissions |
+| [../common/helm-deployment.md](../common/helm-deployment.md) | HELM / ARGO | `packaging/deployment`: layered Helm values per cloud/env, Argo CD Applications, `validate.sh` | deployment / new env or cloud |
+| [container-image.md](container-image.md) | IMG | Three-stage Dockerfile: Maven build → layer extract → distroless `java25-debian13:nonroot` | Dockerfile / image change |
 | [security.md](security.md) | SEC | Secrets, input validation, tenant isolation, SSRF, safe logging | user input / secrets |
 
 ## Task → Docs
 
 | Task | Load (in order) |
 |---|---|
-| Scaffold a new service | language-features, code-style, project-structure, maven-build, configuration, task-executor, authentication, request-context-headers, context-propagation, observability, operation-events-infra |
+| Scaffold a new service | language-features, code-style, project-structure, maven-build, configuration, task-executor, authentication, request-context-headers, context-propagation, observability, operation-events-infra, container-image, ../common/helm-deployment |
 | Add a REST endpoint | language-features, code-style, rest-api, request-context-headers, authentication, error-handling, testing |
 | Add or change permissions / roles | authentication, security |
 | Call another service over HTTP | http-clients, error-handling, retry, request-context-headers |
@@ -50,3 +52,5 @@ Preview features (`--enable-preview`) are **not** allowed in production code unl
 | Write or fix tests only | testing, code-style |
 | Code review | code-style, then the docs matching the files changed |
 | Dependency / build change | maven-build |
+| Deploy, add an environment or cloud, change replicas/resources/env vars/secrets | ../common/helm-deployment, configuration |
+| Create or change the Dockerfile / image | container-image, maven-build, security |

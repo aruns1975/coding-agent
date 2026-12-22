@@ -1,0 +1,27 @@
+# packaging/deployment/aws/values-default.yaml — {{service-name}}
+# Layer 2 of 3: everything that is the same for every AWS environment.
+# Only keys that differ from ../values-default.yaml. Maps merge; lists and strings replace (C-HELM-03).
+# TODO(platform): confirm registry, ingress class/annotations and certificate handling for the AWS clusters.
+
+cloud: aws
+
+image:
+  registry: "{{aws-account-id}}.dkr.ecr.{{aws-region}}.amazonaws.com"
+
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: __OVERRIDE_PER_ENV__          # IRSA role per env
+
+ingress:
+  data:
+    {{service-name}}-ingress:
+      className: "alb"
+      annotations:
+        alb.ingress.kubernetes.io/scheme: internal
+        alb.ingress.kubernetes.io/target-type: ip
+        alb.ingress.kubernetes.io/healthcheck-path: /actuator/health/liveness   # Python: /health/live
+        alb.ingress.kubernetes.io/healthcheck-port: "8081"                      # Python: "8080"
+      annotations_active:
+        alb.ingress.kubernetes.io/certificate-arn: __OVERRIDE_PER_ENV__
+      annotations_preview:
+        alb.ingress.kubernetes.io/certificate-arn: __OVERRIDE_PER_ENV__

@@ -122,7 +122,7 @@ logging:
     ecs:
       service:
         version: ${APP_VERSION:unknown}
-        environment: ${APP_ENV:local}
+        environment: ${FK_ENV:local}         # org-wide env name, set by Helm
   level:
     root: ${LOG_LEVEL_ROOT:INFO}
     {{base.package}}: ${LOG_LEVEL_APP:INFO}

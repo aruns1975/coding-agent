@@ -30,7 +30,9 @@ repository. Cross-cutting infrastructure lives in `core/` and `common/`.
 {{service-name}}/
 ├── pyproject.toml
 ├── uv.lock
-├── Dockerfile
+├── packaging/
+│   ├── docker/                   ← Dockerfile, Dockerfile.dockerignore, build-image.sh (container-image.md)
+│   └── deployment/               ← Helm values per cloud/env + Argo CD applications (common/helm-deployment.md)
 ├── alembic.ini
 ├── migrations/                     ← Alembic env + versions/
 ├── src/{{package}}/

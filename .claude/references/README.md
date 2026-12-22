@@ -14,9 +14,12 @@ needs, and load only those.
 ├── java25/                       ← Java 25 + Spring Boot 4 + Maven
 │   ├── INDEX.md                  ← router: task → docs
 │   └── *.md                      ← one concept per file
-└── python/                       ← Python 3.12+ + FastAPI + uv
-    ├── INDEX.md
-    └── *.md
+├── python/                       ← Python 3.13 + FastAPI + uv
+│   ├── INDEX.md
+│   └── *.md
+└── common/                       ← language-independent (deployment); linked from both INDEX files
+    ├── helm-deployment.md
+    └── templates/deployment/     ← copy-ready Helm value files, Argo CD Application, validate.sh
 ```
 
 ## Loading protocol (for skills and agents)
@@ -47,6 +50,7 @@ See [_templates/standard-doc-template.md](_templates/standard-doc-template.md).
 | Prefix | Language | Prefix | Language |
 |---|---|---|---|
 | `J-` | Java 25 | `PY-` | Python |
+| `C-` | Common (any language) | | |
 
 The second segment is the doc's short code (e.g. `J-CONC-04` = Java concurrency, rule 4).
 Rule IDs are never renumbered; retire a rule by marking it `(retired)`.

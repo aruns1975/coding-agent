@@ -17,7 +17,7 @@ lockfile. `ruff` handles format and lint, `mypy` handles types, and `pytest` han
 |---|---|---|
 | PY-TOOL-01 | MUST | Use `pyproject.toml` only. No `setup.py`, `setup.cfg`, `requirements*.txt` (export them only if a deploy target needs it). |
 | PY-TOOL-02 | MUST | Manage deps with `uv` (`uv add`, `uv add --dev`, `uv sync`) and commit `uv.lock`. |
-| PY-TOOL-03 | MUST | Pin the Python version in `requires-python` and `.python-version`. |
+| PY-TOOL-03 | MUST | Pin the Python version in `requires-python` and `.python-version` (`3.13`, the runtime image's version, PY-IMG-15). |
 | PY-TOOL-04 | MUST | Runtime deps go in `[project].dependencies` with lower bounds (`>=x.y`). Dev tools go in `[dependency-groups].dev`. |
 | PY-TOOL-05 | MUST | CI runs, in order: `uv sync --locked`, `ruff format --check`, `ruff check`, `mypy`, `pytest`. Any failure blocks merge. |
 | PY-TOOL-06 | MUST | Coverage gate ≥ 85% (`--cov-fail-under=85`). |
@@ -31,7 +31,7 @@ lockfile. `ruff` handles format and lint, `mypy` handles types, and `pytest` han
 name = "{{service-name}}"
 version = "0.1.0"
 description = "{{One-line description}}"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
@@ -67,7 +67,7 @@ packages = ["src/{{package}}"]
 # ---------- ruff ----------
 [tool.ruff]
 line-length = 110
-target-version = "py312"
+target-version = "py313"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
@@ -95,7 +95,7 @@ ignore = []
 
 # ---------- mypy ----------
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 strict = true
 plugins = ["pydantic.mypy"]
 mypy_path = "src"

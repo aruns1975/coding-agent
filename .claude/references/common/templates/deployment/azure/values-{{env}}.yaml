@@ -1,0 +1,36 @@
+# packaging/deployment/azure/values-{{env}}.yaml — {{service-name}} on Azure {{env}}
+# Layer 3 of 3: only what differs in this environment. Every __OVERRIDE_PER_ENV__ from the
+# lower layers must be set here or in azure/values-default.yaml (C-HELM-06).
+
+environment: {{env}}
+
+image:
+  tag: "{{image-tag}}"                        # immutable; bumped by the release pipeline (C-HELM-08)
+
+serviceAccount:
+  annotations:
+    azure.workload.identity/client-id: "{{managed-identity-client-id}}"
+
+ingress:
+  data:
+    {{service-name}}-ingress:
+      hosts:                                  # lists replace: repeat the full host entry
+        - host: {{service-name}}-{{env}}.ng-np.fourkites.com
+          host_preview: {{service-name}}-{{env}}-preview.ng-np.fourkites.com
+          paths:
+            - path: /api/v1/{{resources}}
+              pathType: ImplementationSpecific
+
+extraEnv:                                     # maps merge: only the keys that change
+  FK_ENV: {{env}}
+  JWT_ISSUER_URI: "{{issuer-uri}}"            # Python: AUTH__ISSUER and AUTH__JWKS_URL
+
+# stg / prod only (C-HELM-10):
+# replicaCount: 2
+# pdb:
+#   enabled: true
+#   minAvailable: 1
+# autoscaling:
+#   enabled: true
+#   minReplicas: 2
+#   maxReplicas: 6

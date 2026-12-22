@@ -1,0 +1,170 @@
+# packaging/deployment/values-default.yaml — {{service-name}} (Python 3.13 / FastAPI)
+# Layer 1 of 3: cloud- and environment-independent defaults for the fk-helm chart.
+# Overridden by <cloud>/values-default.yaml, then by <cloud>/values-<env>.yaml (C-HELM-02).
+# Anything environment-specific is set to __OVERRIDE_PER_ENV__ here; the render check fails if one survives (C-HELM-06).
+# Identical to values-default-java.yaml except: probes/metrics port + paths, resources, extraEnv.
+
+replicaCount: 1
+environment: __OVERRIDE_PER_ENV__
+cloud: __OVERRIDE_PER_ENV__
+labels: {}
+revisionHistoryLimit: 3
+automountServiceAccountToken: false
+bu: {{business-unit}}
+project: {{project}}
+
+image:
+  registry: __OVERRIDE_PER_ENV__
+  repository: {{image-repository}}
+  pullPolicy: IfNotPresent
+  tag: __OVERRIDE_PER_ENV__
+
+imagePullSecrets: []
+nameOverride: {{service-name}}
+fullnameOverride: {{service-name}}
+update_config: true
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: {{service-name}}
+
+deployment:
+  useArgoRollouts: true
+  previewSuffice: "preview"
+  strategy: |
+    blueGreen:
+      autoPromotionEnabled: false
+
+pdb:
+  enabled: false
+  minAvailable: ""
+  maxUnavailable: ""
+  unhealthyPodEvictionPolicy: ""
+
+priorityClassName: "critical-priority"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"                  # single uvicorn port (PY-IMG-09)
+  prometheus.io/path: "/metrics"
+  prometheus.scheme: "http"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+extraVolumes: |
+  - name: tmp
+    emptyDir: {}
+extraVolumeMounts: |
+  - name: tmp
+    mountPath: /tmp
+
+livenessProbe: |
+  failureThreshold: 3
+  httpGet:
+    path: /health/live
+    port: 8080
+    scheme: HTTP
+  periodSeconds: 20
+  successThreshold: 1
+  timeoutSeconds: 5
+readinessProbe: |
+  failureThreshold: 3
+  httpGet:
+    path: /health/ready
+    port: 8080
+    scheme: HTTP
+  periodSeconds: 20
+  successThreshold: 1
+  timeoutSeconds: 5
+
+service:
+  type: ClusterIP
+  port: 80
+
+container:
+  port: 8080
+
+ingress:
+  data:
+    {{service-name}}-ingress:
+      enabled: true
+      className: __OVERRIDE_PER_ENV__
+      hosts:
+        - host: __OVERRIDE_PER_ENV__
+          host_preview: __OVERRIDE_PER_ENV__
+          paths:
+            - path: /api/v1/{{resources}}
+              pathType: ImplementationSpecific
+
+istio:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    memory: 512Mi
+
+extraEnv:
+  FK_ENV: __OVERRIDE_PER_ENV__
+  LOG_LEVEL: INFO
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://opentelemetry-collector.telemetry:4317
+  OTEL_SERVICE_NAME: "{{service-name}}"
+  OTEL_TRACES_SAMPLER: traceidratio
+  OTEL_TRACES_SAMPLER_ARG: "0.05"
+  OTEL_RESOURCE_ATTRIBUTES: "service.name={{service-name}},deployment.environment=$(FK_ENV),service.instance.id=$(POD_NAME),k8s.pod.name=$(POD_NAME),k8s.namespace.name=$(NAMESPACE_NAME),k8s.node.name=$(NODE_NAME),telemetry.sdk.language=python"
+  # Application — only variables the pydantic Settings class reads (PY-CFG-06: nested with "__")
+  AUTH__ISSUER: __OVERRIDE_PER_ENV__
+  AUTH__AUDIENCE: "{{service-name}}"
+  AUTH__JWKS_URL: __OVERRIDE_PER_ENV__
+  # {{DOWNSTREAM}}__BASE_URL: __OVERRIDE_PER_ENV__
+
+env: ""
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector:
+  project: {{project}}
+
+tolerations:
+  - key: "project"
+    operator: "Equal"
+    value: "{{project}}"
+    effect: "NoSchedule"
+
+affinity: {}
+
+externalSecrets:
+  name: {{service-name}}
+  kind: ClusterSecretStore
+  refreshInterval: 1h
+  es:
+    db-secrets:
+      labels:
+        secret-type: db
+      data:
+        DB__URL:                               # full DSN incl. password (SecretStr)
+          key: {{SERVICE}}-DB-URL
+          property: DB__URL
+          decodingStrategy: None
+          conversionStrategy: Default
+
+configmaps: {}

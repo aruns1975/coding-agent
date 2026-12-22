@@ -5,7 +5,7 @@ title: Python Standards — Index
 
 # Python Standards — Index
 
-**Baseline:** Python 3.12+ · FastAPI · Pydantic v2 · SQLAlchemy 2.x · uv · ruff · mypy (strict) · pytest.
+**Baseline:** Python 3.13 (the distroless runtime, PY-IMG-15) · FastAPI · Pydantic v2 · SQLAlchemy 2.x · uv · ruff · mypy (strict) · pytest.
 
 ## Documents
 
@@ -23,13 +23,15 @@ title: Python Standards — Index
 | [observability.md](observability.md) | OBS | structlog, correlation IDs, metrics, health | always for services |
 | [persistence.md](persistence.md) | DB | SQLAlchemy 2.x async, sessions, Alembic | database work |
 | [testing.md](testing.md) | TEST | pytest, fixtures, parametrize, API tests, coverage | writing tests |
+| [../common/helm-deployment.md](../common/helm-deployment.md) | HELM / ARGO | `packaging/deployment`: layered Helm values per cloud/env, Argo CD Applications, `validate.sh` | deployment / new env or cloud |
+| [container-image.md](container-image.md) | IMG | Two-stage Dockerfile: uv build → distroless `python3-debian13:nonroot` | Dockerfile / image change |
 | [security.md](security.md) | SEC | Secrets, input validation, authn/z, safe logging, deps | auth / user input / secrets |
 
 ## Task → Docs
 
 | Task | Load (in order) |
 |---|---|
-| Scaffold a new service | language-features, code-style, type-safety, project-structure, packaging-tooling, configuration, observability |
+| Scaffold a new service | language-features, code-style, type-safety, project-structure, packaging-tooling, configuration, observability, container-image, ../common/helm-deployment |
 | Add a REST endpoint | type-safety, fastapi-api, error-handling, testing |
 | Call another service over HTTP | async-concurrency, error-handling, observability |
 | Add a model / query / migration | persistence, type-safety, testing |
@@ -38,3 +40,5 @@ title: Python Standards — Index
 | Write or fix tests only | testing, code-style |
 | Code review | code-style, type-safety, then the docs matching the files changed |
 | Dependency / build change | packaging-tooling |
+| Deploy, add an environment or cloud, change replicas/resources/env vars/secrets | ../common/helm-deployment, configuration |
+| Create or change the Dockerfile / image | container-image, packaging-tooling, security |

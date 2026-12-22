@@ -1,0 +1,36 @@
+# packaging/deployment/aws/values-{{env}}.yaml — {{service-name}} on AWS {{env}}
+# Layer 3 of 3: only what differs in this environment. Every __OVERRIDE_PER_ENV__ from the
+# lower layers must be set here or in aws/values-default.yaml (C-HELM-06).
+
+environment: {{env}}
+
+image:
+  tag: "{{image-tag}}"
+
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::{{aws-account-id}}:role/{{service-name}}-{{env}}"
+
+ingress:
+  data:
+    {{service-name}}-ingress:
+      annotations_active:
+        alb.ingress.kubernetes.io/certificate-arn: "{{certificate-arn}}"
+      annotations_preview:
+        alb.ingress.kubernetes.io/certificate-arn: "{{preview-certificate-arn}}"
+      hosts:
+        - host: {{service-name}}-{{env}}.{{aws-domain}}
+          host_preview: {{service-name}}-{{env}}-preview.{{aws-domain}}
+          paths:
+            - path: /api/v1/{{resources}}
+              pathType: ImplementationSpecific
+
+extraEnv:
+  FK_ENV: {{env}}
+  JWT_ISSUER_URI: "{{issuer-uri}}"            # Python: AUTH__ISSUER and AUTH__JWKS_URL
+
+# stg / prod only (C-HELM-10):
+# replicaCount: 2
+# pdb:
+#   enabled: true
+#   minAvailable: 1

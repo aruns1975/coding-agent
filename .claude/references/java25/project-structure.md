@@ -29,7 +29,9 @@ deleted as a unit. Cross-cutting infrastructure lives in a small number of share
 ```
 {{service-name}}/
 ├── pom.xml
-├── Dockerfile
+├── packaging/
+│   ├── docker/                  ← Dockerfile, Dockerfile.dockerignore, build-image.sh (container-image.md)
+│   └── deployment/              ← Helm values per cloud/env + Argo CD applications (common/helm-deployment.md)
 ├── src/main/java/{{base/package/path}}/
 │   ├── {{App}}Application.java
 │   ├── config/                    ← @Configuration, @ConfigurationProperties records

@@ -1,0 +1,35 @@
+# packaging/deployment/application/{{service-name}}-{{env}}-{{cloud}}.yaml
+# Argo CD Application: deploys the fk-helm chart with this service's three value layers (C-ARGO).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{service-name}}-{{env}}-{{cloud}}
+  namespace: argocd
+  labels:
+    application: {{service-name}}
+    environment: {{env}}
+    chronosphereEnvironment: {{cloud}}{{Env}}          # e.g. azureDev
+    project: {{project-label}}                         # e.g. master-data-management
+    platform: {{cloud}}
+    deployment: rollout-bluegreen
+spec:
+  project: {{argocd-project}}                          # e.g. mdm-dev
+  destination:
+    name: ''
+    namespace: {{service-name}}
+    server: '{{cluster-api-server-url}}'
+  sources:
+    - repoURL: 'https://raw.githubusercontent.com/cloudqwest/fk_deployment_templates/develop/docs'
+      chart: fk-helm
+      targetRevision: {{chart-version}}                # pinned chart version, e.g. 0.1.19
+      helm:
+        valueFiles:                                    # order = precedence, last wins (C-HELM-02)
+          - $values/{{repo-path}}/packaging/deployment/values-default.yaml
+          - $values/{{repo-path}}/packaging/deployment/{{cloud}}/values-default.yaml
+          - $values/{{repo-path}}/packaging/deployment/{{cloud}}/values-{{env}}.yaml
+    - repoURL: '{{service-repo-url}}'                  # the repo holding packaging/deployment
+      targetRevision: {{values-revision}}              # main for dev; release tag/branch for stg/prod
+      ref: values
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,24 @@
+# packaging/deployment/azure/values-default.yaml — {{service-name}}
+# Layer 2 of 3: everything that is the same for every Azure environment.
+# Only keys that differ from ../values-default.yaml. Maps merge; lists and strings replace (C-HELM-03).
+
+cloud: azure
+
+image:
+  registry: fourkitesproduction.azurecr.io
+
+serviceAccount:
+  annotations:
+    azure.workload.identity/client-id: __OVERRIDE_PER_ENV__   # managed identity per env
+
+ingress:
+  data:
+    {{service-name}}-ingress:
+      className: "azure-application-gateway"
+      annotations:
+        appgw.ingress.kubernetes.io/health-probe-path: /actuator/health/liveness   # Python: /health/live
+        appgw.ingress.kubernetes.io/health-probe-port: "8081"                      # Python: "8080"
+      annotations_active:
+        appgw.ingress.kubernetes.io/appgw-ssl-certificate: wildcard-fourkites-ssl
+      annotations_preview:
+        appgw.ingress.kubernetes.io/appgw-ssl-certificate: ng-fourkites-com-wildcard-cert

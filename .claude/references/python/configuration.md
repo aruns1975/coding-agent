@@ -62,7 +62,7 @@ class Settings(BaseSettings):
 
     service_name: str = "{{service-name}}"
     version: str = "0.1.0"
-    environment: Literal["local", "dev", "qa", "prod"] = "local"
+    environment: Literal["local", "dev", "qat", "stg", "prod"] = Field(default="local", validation_alias="FK_ENV")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_json: bool = True
 

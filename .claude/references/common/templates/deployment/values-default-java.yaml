@@ -1,0 +1,179 @@
+# packaging/deployment/values-default.yaml — {{service-name}} (Java 25 / Spring Boot 4)
+# Layer 1 of 3: cloud- and environment-independent defaults for the fk-helm chart.
+# Overridden by <cloud>/values-default.yaml, then by <cloud>/values-<env>.yaml (C-HELM-02).
+# Anything environment-specific is set to __OVERRIDE_PER_ENV__ here; the render check fails if one survives (C-HELM-06).
+
+replicaCount: 1
+environment: __OVERRIDE_PER_ENV__
+cloud: __OVERRIDE_PER_ENV__
+labels: {}
+revisionHistoryLimit: 3
+automountServiceAccountToken: false
+bu: {{business-unit}}
+project: {{project}}
+
+image:
+  registry: __OVERRIDE_PER_ENV__              # set by the cloud default (ACR / ECR)
+  repository: {{image-repository}}            # e.g. platform/mdm/mdm-product-api
+  pullPolicy: IfNotPresent                    # C-HELM-08: tags are immutable
+  tag: __OVERRIDE_PER_ENV__                   # set per env by the release pipeline
+
+imagePullSecrets: []
+nameOverride: {{service-name}}
+fullnameOverride: {{service-name}}
+update_config: true
+
+serviceAccount:
+  create: true
+  annotations: {}                             # workload identity is added by the cloud default
+  name: {{service-name}}
+
+deployment:
+  useArgoRollouts: true
+  previewSuffice: "preview"                   # (sic) key name as defined by the chart
+  strategy: |
+    blueGreen:
+      autoPromotionEnabled: false
+
+pdb:
+  enabled: false                              # enabled in stg/prod env files (C-HELM-10)
+  minAvailable: ""
+  maxUnavailable: ""
+  unhealthyPodEvictionPolicy: ""
+
+priorityClassName: "critical-priority"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8081"                  # management port (J-OBS-07/12)
+  prometheus.io/path: "/actuator/prometheus"
+  prometheus.scheme: "http"
+
+# C-HELM-07: matches the distroless non-root image (J-IMG-03/08)
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+extraVolumes: |
+  - name: tmp
+    emptyDir: {}
+extraVolumeMounts: |
+  - name: tmp
+    mountPath: /tmp
+
+livenessProbe: |
+  failureThreshold: 3
+  httpGet:
+    path: /actuator/health/liveness
+    port: 8081
+    scheme: HTTP
+  periodSeconds: 40
+  successThreshold: 1
+  timeoutSeconds: 10
+readinessProbe: |
+  failureThreshold: 3
+  httpGet:
+    path: /actuator/health/readiness
+    port: 8081
+    scheme: HTTP
+  periodSeconds: 40
+  successThreshold: 1
+  timeoutSeconds: 10
+
+service:
+  type: ClusterIP
+  port: 80
+
+container:
+  port: 8080
+
+ingress:
+  data:
+    {{service-name}}-ingress:
+      enabled: true
+      className: __OVERRIDE_PER_ENV__         # set by the cloud default
+      hosts:
+        - host: __OVERRIDE_PER_ENV__
+          host_preview: __OVERRIDE_PER_ENV__
+          paths:
+            - path: /api/v1/{{resources}}     # J-API-01: one entry per top-level resource
+              pathType: ImplementationSpecific
+
+istio:
+  enabled: false
+
+resources:
+  requests:
+    cpu: "1"                                  # C-HELM-11: < 1 CPU makes the JVM pick SerialGC
+    memory: 2Gi
+  limits:
+    memory: 2Gi                               # memory limit = request; no CPU limit (no throttling)
+
+extraEnv:
+  # JVM — replaces the image's JAVA_TOOL_OPTIONS, so it repeats the image baseline (J-IMG-09)
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75 -XX:InitialRAMPercentage=30 -XX:+UseG1GC -XX:+UseStringDeduplication -XX:MaxMetaspaceSize=256m -XX:MaxDirectMemorySize=256m -XX:+ExitOnOutOfMemoryError -Djava.io.tmpdir=/tmp"
+  # Environment identity (C-HELM-05) — read by application.yaml (J-OBS-02)
+  FK_ENV: __OVERRIDE_PER_ENV__
+  LOG_FORMAT: ecs
+  LOG_LEVEL_ROOT: INFO
+  LOG_LEVEL_APP: INFO
+  # Telemetry — org collector; FK_ENV/POD_NAME/NAMESPACE_NAME/NODE_NAME are injected by the chart
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://opentelemetry-collector.telemetry:4317
+  OTEL_SERVICE_NAME: "{{service-name}}"
+  OTEL_TRACES_SAMPLER: traceidratio
+  OTEL_TRACES_SAMPLER_ARG: "0.05"
+  OTEL_RESOURCE_ATTRIBUTES: "service.name={{service-name}},deployment.environment=$(FK_ENV),service.instance.id=$(POD_NAME),k8s.pod.name=$(POD_NAME),k8s.namespace.name=$(NAMESPACE_NAME),k8s.node.name=$(NODE_NAME),telemetry.sdk.language=java"
+  # Application — only variables that application.yaml actually reads (J-CFG-02/08)
+  JWT_ISSUER_URI: __OVERRIDE_PER_ENV__
+  JWT_AUDIENCE: "{{service-name}}"
+  # {{FEATURE}}_BASE_URL: __OVERRIDE_PER_ENV__
+
+env: ""
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector:
+  project: {{project}}
+
+tolerations:
+  - key: "project"
+    operator: "Equal"
+    value: "{{project}}"
+    effect: "NoSchedule"
+
+affinity: {}
+
+# C-HELM-04: every secret comes from the secret store via External Secrets — never extraEnv
+externalSecrets:
+  name: {{service-name}}
+  kind: ClusterSecretStore
+  refreshInterval: 1h
+  es:
+    db-secrets:
+      labels:
+        secret-type: db
+      data:
+        DB_PASSWORD:
+          key: {{SERVICE}}-DB-PASSWORD          # key name in Key Vault / Secrets Manager
+          property: DB_PASSWORD
+          decodingStrategy: None
+          conversionStrategy: Default
+
+configmaps: {}
+
+# Optional chart features (configmaps, pvcs, networkPolicy, extraEnvFrom/envFrom, extraInitContainers,
+# extraContainers): see the fk-helm chart's values.yaml. Add a block only when the service uses it.
