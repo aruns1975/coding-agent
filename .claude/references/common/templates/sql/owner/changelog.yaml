@@ -1,0 +1,9 @@
+# packaging/sql/owner/changelog.yaml — application schema. Run on every release as the migration user (member of owner_role).
+# Folder order is execution order (C-SQL-02). Inside a folder, files run alphabetically, changesets top to bottom.
+databaseChangeLog:
+  - include: { file: ../properties.yaml, relativeToChangelogFile: true }
+  - includeAll: { path: sql/01_types/, relativeToChangelogFile: true, errorIfMissingOrEmpty: false }
+  - includeAll: { path: sql/02_sequences/, relativeToChangelogFile: true, errorIfMissingOrEmpty: false }
+  - includeAll: { path: sql/03_tables/, relativeToChangelogFile: true, errorIfMissingOrEmpty: false }
+  - includeAll: { path: sql/04_indexes/, relativeToChangelogFile: true, errorIfMissingOrEmpty: false }
+  - includeAll: { path: sql/90_reference/, relativeToChangelogFile: true, errorIfMissingOrEmpty: false }

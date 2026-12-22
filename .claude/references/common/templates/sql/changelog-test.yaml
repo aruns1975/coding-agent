@@ -1,5 +1,5 @@
-# packaging/sql/changelog-test.yaml — integration tests only: admin + application changelogs in one run
+# packaging/sql/changelog-test.yaml — integration tests only: admin + owner changelogs in one run
 # (the Testcontainers user is a superuser). Pass migration_user/app_user as parameters (C-SQL-14).
 databaseChangeLog:
-  - include: { file: admin/changelog-admin.yaml, relativeToChangelogFile: true }
-  - include: { file: changelog.yaml, relativeToChangelogFile: true }
+  - include: { file: admin/changelog.yaml, relativeToChangelogFile: true }
+  - include: { file: owner/changelog.yaml, relativeToChangelogFile: true }

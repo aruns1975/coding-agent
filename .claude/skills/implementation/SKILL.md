@@ -75,8 +75,8 @@ Follow the INDEX row "Scaffold a new service" in order. Create from the docs' te
   outcome_logging, retry, schemas), plus `test_event_rules`.
 
 If the service has a database, create the `packaging/sql` skeleton from
-`.claude/references/common/templates/sql/`: `properties.yaml` (schema), `changelog.yaml`,
-`changelog-test.yaml`, `run-liquibase.sh` and the whole `admin/` folder. Then follow the `packaging`
+`.claude/references/common/templates/sql/`: `properties.yaml` (schema), `changelog-test.yaml`,
+`run-liquibase.sh`, the whole `admin/` folder and `owner/changelog.yaml`. Then follow the `packaging`
 skill in mode `init`. A scaffold must pass the quality gate (Step 5)
 before any use case is added.
 
@@ -89,11 +89,11 @@ Work in this order for each use case, so each layer compiles against the one bel
 
    | Design element | File | What goes in it |
    |---|---|---|
-   | enum / state type of an entity | `01_types/<type>.sql` | `CREATE TYPE`, owner, `USAGE` grants |
-   | sequence-backed attribute | `02_sequences/<sequence>.sql` | `CREATE SEQUENCE`, owner, `USAGE, SELECT` → app, `SELECT` → read-only/support |
-   | entity `E-xx` | `03_tables/<table>.sql` | columns, PK, UNIQUE, CHECK, NOT NULL, comment, owner, `SELECT, INSERT, UPDATE, DELETE` → app, `SELECT` → read-only/support |
-   | entity's "Indexes" rows + every FK column | `04_indexes/<table>_indexes.sql` | one `CREATE INDEX` per row, commented with the query it serves |
-   | relationship `R-xx` (FK owner side) | `90_reference/<table>_fk.sql` | `ADD CONSTRAINT fk_…` with the R-xx delete behaviour |
+   | enum / state type of an entity | `owner/sql/01_types/<type>.sql` | `CREATE TYPE`, owner, `USAGE` grants |
+   | sequence-backed attribute | `owner/sql/02_sequences/<sequence>.sql` | `CREATE SEQUENCE`, owner, `USAGE, SELECT` → app, `SELECT` → read-only/support |
+   | entity `E-xx` | `owner/sql/03_tables/<table>.sql` | columns, PK, UNIQUE, CHECK, NOT NULL, comment, owner, `SELECT, INSERT, UPDATE, DELETE` → app, `SELECT` → read-only/support |
+   | entity's "Indexes" rows + every FK column | `owner/sql/04_indexes/<table>_indexes.sql` | one `CREATE INDEX` per row, commented with the query it serves |
+   | relationship `R-xx` (FK owner side) | `owner/sql/90_reference/<table>_fk.sql` | `ADD CONSTRAINT fk_…` with the R-xx delete behaviour |
 
    - **New object:** create its file with changeset `-001-create`.
    - **Changed object:** **append** the next changeset (`-00n-<desc>`) to its existing file.

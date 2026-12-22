@@ -33,7 +33,7 @@ repository. Cross-cutting infrastructure lives in `core/` and `common/`.
 ├── packaging/
 │   ├── docker/                   ← Dockerfile, Dockerfile.dockerignore, build-image.sh (container-image.md)
 │   ├── deployment/               ← Helm values per cloud/env + Argo CD applications (common/helm-deployment.md)
-│   └── sql/                      ← Liquibase SQL: admin, 01_types … 90_reference (common/database-schema.md)
+│   └── sql/                      ← Liquibase SQL: admin/ (roles, schema) and owner/ (types … FKs) (common/database-schema.md)
 ├── src/{{package}}/
 │   ├── __init__.py
 │   ├── main.py                     ← create_app(), lifespan

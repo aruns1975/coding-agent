@@ -32,7 +32,7 @@ deleted as a unit. Cross-cutting infrastructure lives in a small number of share
 ├── packaging/
 │   ├── docker/                  ← Dockerfile, Dockerfile.dockerignore, build-image.sh (container-image.md)
 │   ├── deployment/              ← Helm values per cloud/env + Argo CD applications (common/helm-deployment.md)
-│   └── sql/                     ← Liquibase SQL: admin, 01_types … 90_reference (common/database-schema.md)
+│   └── sql/                     ← Liquibase SQL: admin/ (roles, schema) and owner/ (types … FKs) (common/database-schema.md)
 ├── src/main/java/{{base/package/path}}/
 │   ├── {{App}}Application.java
 │   ├── config/                    ← @Configuration, @ConfigurationProperties records

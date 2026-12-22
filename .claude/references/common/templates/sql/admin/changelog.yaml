@@ -1,0 +1,8 @@
+# packaging/sql/admin/changelog.yaml — roles, schema and role membership.
+# Run with a privileged (CREATEROLE) connection: once per environment and whenever a file under admin/ changes (C-SQL-12).
+# Requires -Dmigration_user=<login> -Dapp_user=<login> (no defaults: an unset value fails the run).
+databaseChangeLog:
+  - include: { file: ../properties.yaml, relativeToChangelogFile: true }
+  - includeAll: { path: sql/000_roles/, relativeToChangelogFile: true }
+  - includeAll: { path: sql/001_schema/, relativeToChangelogFile: true }
+  - includeAll: { path: sql/002_membership/, relativeToChangelogFile: true }
