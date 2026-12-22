@@ -39,7 +39,8 @@ With no argument: `scaffold` if there's no `pom.xml`/`pyproject.toml`, otherwise
    | SQL in `packaging/sql` | ../common/database-schema | ../common/database-schema |
    | outbound client | http-clients, retry | async-concurrency, retry |
    | parallel / async work, listeners | concurrency, task-executor, operation-events | async-concurrency, context-propagation, operation-events |
-   | config properties | configuration | configuration |
+   | config properties, `.env` files | configuration, ../common/local-development | configuration, ../common/local-development |
+   | local infra, run scripts | ../common/local-development | ../common/local-development |
    | logs, metrics | observability | observability |
    | tests | testing | testing |
    | pom / dependencies | maven-build | packaging-tooling |
@@ -73,6 +74,14 @@ Follow the INDEX row "Scaffold a new service" in order. Create from the docs' te
 - **Infrastructure (Python):** `core/` (settings, logging, db, http, context, context_middleware,
   auth, health, metrics) and `common/` (errors, events from `templates/common/events.py`,
   outcome_logging, retry, schemas), plus `test_event_rules`.
+
+Create the local development setup from `.claude/references/common/templates/local/`
+(`common/local-development.md`):
+- `local/docker-compose.yml`, with only the dependencies `interfaces.md` lists
+- `.env` (from `env-java`/`env-python`) and `.env_secret.example`, plus a local `.env_secret` with
+  generated passwords
+- the `.gitignore` lines
+- `scripts/lib/env.sh` and the eight `scripts/{app,infra}/*.sh`
 
 If the service has a database, create the `packaging/sql` skeleton from
 `.claude/references/common/templates/sql/`: `properties.yaml` (schema), `changelog-test.yaml`,
@@ -110,7 +119,13 @@ Work in this order for each use case, so each layer compiles against the one bel
    and `@PreAuthorize`, and does no retries.
 6. **API:** controller or router and request/response records, exactly as in the LLD endpoint table.
 7. **Configuration:** new `@ConfigurationProperties`/`Settings` fields from the LLD's
-   "Configuration & secrets" table.
+   "Configuration & secrets" table. Java values are `${VAR}` with no default (J-CFG-02). Add each
+   variable everywhere in the same run (C-LOCAL-04):
+   - `.env` (or `.env_secret` and `.env_secret.example` for secrets)
+   - the test config (J-CFG-13 / `TEST_SETTINGS`)
+   - Helm `extraEnv` or `externalSecrets`
+
+   A new dependency (cache, broker, downstream) also gets its Compose service or WireMock stubs.
 8. **Tests:** every `SC` in the LLD test plan gets the test type it names. Use the templates from
    testing / retry / operation-events / authentication.
 
@@ -147,6 +162,9 @@ Testcontainers) is unavailable, say exactly which part of the gate didn't run. N
    three grant lines, and that no FK appears outside `90_reference`.
 2. If config properties, secrets, API base paths, ports or the runtime version changed, follow the
    `packaging` skill in mode `sync`.
+3. If Docker is available, run `scripts/infra/start.sh`, `scripts/app/start.sh` and
+   `scripts/app/status.sh`, then `scripts/app/stop.sh`. This proves the service starts with only
+   `.env`/`.env_secret` and the local schema. Report the result, or that Docker wasn't available.
 
 ## Report
 

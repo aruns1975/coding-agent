@@ -1,0 +1,38 @@
+# .env — every non-secret environment variable {{service-name}} reads, with local values (C-LOCAL-02).
+# Committed. Secrets go in .env_secret (git-ignored; template: .env_secret.example).
+# Keep in sync with application.yaml placeholders and packaging/deployment extraEnv (C-LOCAL-04).
+
+# ---- service
+SERVER_PORT=8080
+MANAGEMENT_PORT=8081
+SHUTDOWN_TIMEOUT=20s
+FK_ENV=local
+APP_VERSION=local
+
+# ---- logging
+LOG_FORMAT=ecs
+LOG_LEVEL_ROOT=INFO
+LOG_LEVEL_APP=DEBUG
+
+# ---- database (local/docker-compose.yml)
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME={{db}}
+DB_SCHEMA={{schema}}
+DB_URL=jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+DB_USERNAME={{db}}_app
+DB_MIGRATION_USERNAME={{db}}_migrator
+
+# ---- security
+JWT_ISSUER_URI=http://localhost:8180/realms/dev
+JWT_AUDIENCE={{service-name}}
+JWT_TENANT_CLAIM=tenant_id
+JWT_ROLES_CLAIM=roles
+JWT_CLIENT_ID_CLAIM=azp
+JWT_SERVICE_SCOPE=internal-service
+
+# ---- downstreams (WireMock locally)
+# WIREMOCK_PORT=9090
+# {{DOWNSTREAM}}_BASE_URL=http://localhost:${WIREMOCK_PORT}
+# {{DOWNSTREAM}}_READ_TIMEOUT=5s
+HTTP_CONNECT_TIMEOUT=2s

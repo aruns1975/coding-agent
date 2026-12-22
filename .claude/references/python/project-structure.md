@@ -29,6 +29,9 @@ repository. Cross-cutting infrastructure lives in `core/` and `common/`.
 ```
 {{service-name}}/
 ├── pyproject.toml
+├── .env / .env_secret.example   ← local variables; .env_secret is git-ignored (common/local-development.md)
+├── local/                       ← docker-compose.yml for local infra
+├── scripts/                     ← app/ and infra/ start, stop, restart, status
 ├── uv.lock
 ├── packaging/
 │   ├── docker/                   ← Dockerfile, Dockerfile.dockerignore, build-image.sh (container-image.md)

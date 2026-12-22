@@ -23,6 +23,9 @@ ingress:
 
 extraEnv:                                     # maps merge: only the keys that change
   FK_ENV: {{env}}
+  APP_VERSION: "{{image-tag}}"                # Java: same as image.tag
+  DB_URL: "{{jdbc-url}}"                     # Java; Python gets DB__URL from externalSecrets
+  DB_USERNAME: "{{db-app-user}}"
   JWT_ISSUER_URI: "{{issuer-uri}}"            # Python: AUTH__ISSUER and AUTH__JWKS_URL
 
 # stg / prod only (C-HELM-10):

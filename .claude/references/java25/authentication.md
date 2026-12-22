@@ -139,10 +139,10 @@ spring:
 app:
   security:
     jwt:
-      tenant-claim: ${JWT_TENANT_CLAIM:tenant_id}
-      roles-claim: ${JWT_ROLES_CLAIM:roles}
-      client-id-claim: ${JWT_CLIENT_ID_CLAIM:azp}
-      service-scope: ${JWT_SERVICE_SCOPE:internal-service}
+      tenant-claim: ${JWT_TENANT_CLAIM}
+      roles-claim: ${JWT_ROLES_CLAIM}
+      client-id-claim: ${JWT_CLIENT_ID_CLAIM}
+      service-scope: ${JWT_SERVICE_SCOPE}
 ```
 
 ## Example — authorise in the service (J-AUTH-05/06)

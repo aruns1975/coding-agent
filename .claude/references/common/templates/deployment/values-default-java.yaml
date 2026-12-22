@@ -133,9 +133,22 @@ extraEnv:
   OTEL_TRACES_SAMPLER: traceidratio
   OTEL_TRACES_SAMPLER_ARG: "0.05"
   OTEL_RESOURCE_ATTRIBUTES: "service.name={{service-name}},deployment.environment=$(FK_ENV),service.instance.id=$(POD_NAME),k8s.pod.name=$(POD_NAME),k8s.namespace.name=$(NAMESPACE_NAME),k8s.node.name=$(NODE_NAME),telemetry.sdk.language=java"
-  # Application — only variables that application.yaml actually reads (J-CFG-02/08)
+  # Application — every ${VAR} application.yaml reads has a value here or in the env file (J-CFG-02, C-LOCAL-04).
+  # Same keys as .env; secrets (.env_secret keys) are in externalSecrets below.
+  SERVER_PORT: "8080"
+  MANAGEMENT_PORT: "8081"
+  SHUTDOWN_TIMEOUT: 20s
+  APP_VERSION: __OVERRIDE_PER_ENV__           # = image.tag
+  DB_URL: __OVERRIDE_PER_ENV__
+  DB_USERNAME: __OVERRIDE_PER_ENV__
+  DB_SCHEMA: "{{schema}}"
+  HTTP_CONNECT_TIMEOUT: 2s
   JWT_ISSUER_URI: __OVERRIDE_PER_ENV__
   JWT_AUDIENCE: "{{service-name}}"
+  JWT_TENANT_CLAIM: tenant_id
+  JWT_ROLES_CLAIM: roles
+  JWT_CLIENT_ID_CLAIM: azp
+  JWT_SERVICE_SCOPE: internal-service
   # {{FEATURE}}_BASE_URL: __OVERRIDE_PER_ENV__
 
 env: ""

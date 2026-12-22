@@ -28,6 +28,7 @@ Preview features (`--enable-preview`) are **not** allowed in production code unl
 | [context-propagation.md](context-propagation.md) | CTX | `ScopedValue` request context, filter, outbound headers | new service / cross-thread context |
 | [http-clients.md](http-clients.md) | HTTP | `@HttpExchange` interfaces, `@ImportHttpServices`, timeouts | calling other services |
 | [persistence-jpa.md](persistence-jpa.md) | JPA | Entities, repositories, transactions, N+1 | database work |
+| [../common/local-development.md](../common/local-development.md) | LOCAL | Docker Compose infra, `.env` / `.env_secret`, app and infra start/stop/restart/status scripts | new service / new dependency / new env var |
 | [../common/database-schema.md](../common/database-schema.md) | SQL | Liquibase SQL in `packaging/sql`: types, sequences, tables, indexes, FKs, roles and grants | any schema change |
 | [observability.md](observability.md) | OBS | Standard log fields, constant messages, outcome logging, metrics, health probes | always for services |
 | [testing.md](testing.md) | TEST | Unit, slice, integration tests, Testcontainers, coverage | writing tests |
@@ -40,7 +41,7 @@ Preview features (`--enable-preview`) are **not** allowed in production code unl
 
 | Task | Load (in order) |
 |---|---|
-| Scaffold a new service | language-features, code-style, project-structure, maven-build, configuration, task-executor, authentication, request-context-headers, context-propagation, observability, operation-events-infra, container-image, ../common/helm-deployment, ../common/database-schema |
+| Scaffold a new service | language-features, code-style, project-structure, maven-build, configuration, task-executor, authentication, request-context-headers, context-propagation, observability, operation-events-infra, container-image, ../common/helm-deployment, ../common/database-schema, ../common/local-development |
 | Add a REST endpoint | language-features, code-style, rest-api, request-context-headers, authentication, error-handling, testing |
 | Add or change permissions / roles | authentication, security |
 | Call another service over HTTP | http-clients, error-handling, retry, request-context-headers |
@@ -49,7 +50,7 @@ Preview features (`--enable-preview`) are **not** allowed in production code unl
 | Add an entity / query / migration | ../common/database-schema, persistence-jpa, code-style, retry, testing |
 | Parallelise / fan-out work | concurrency, task-executor, error-handling |
 | Add a cross-thread concern (MDC, security, metrics) | task-executor, context-propagation |
-| Add or change config | configuration, security |
+| Add or change config | configuration, security, ../common/local-development |
 | Write or fix tests only | testing, code-style |
 | Code review | code-style, then the docs matching the files changed |
 | Dependency / build change | maven-build |

@@ -28,6 +28,7 @@ title: Python Standards — Index
 | [async-concurrency.md](async-concurrency.md) | ASYNC | asyncio, `TaskGroup`, timeouts, blocking calls, `contextvars` | async / parallel work |
 | [observability.md](observability.md) | OBS | Standard log fields (same as Java), constant events, outcome logging, metrics, health | always for services |
 | [persistence.md](persistence.md) | DB | SQLAlchemy 2.x async, sessions, repositories | database work |
+| [../common/local-development.md](../common/local-development.md) | LOCAL | Docker Compose infra, `.env` / `.env_secret`, app and infra start/stop/restart/status scripts | new service / new dependency / new env var |
 | [../common/database-schema.md](../common/database-schema.md) | SQL | Liquibase SQL in `packaging/sql`: types, sequences, tables, indexes, FKs, roles and grants | any schema change |
 | [testing.md](testing.md) | TEST | pytest, fixtures, parametrize, API tests, coverage | writing tests |
 | [../common/helm-deployment.md](../common/helm-deployment.md) | HELM / ARGO | `packaging/deployment`: layered Helm values per cloud/env, Argo CD Applications, `validate.sh` | deployment / new env or cloud |
@@ -38,7 +39,7 @@ title: Python Standards — Index
 
 | Task | Load (in order) |
 |---|---|
-| Scaffold a new service | language-features, code-style, type-safety, project-structure, packaging-tooling, configuration, authentication, request-context-headers, context-propagation, observability, operation-events-infra, container-image, ../common/helm-deployment, ../common/database-schema |
+| Scaffold a new service | language-features, code-style, type-safety, project-structure, packaging-tooling, configuration, authentication, request-context-headers, context-propagation, observability, operation-events-infra, container-image, ../common/helm-deployment, ../common/database-schema, ../common/local-development |
 | Add a REST endpoint | type-safety, fastapi-api, request-context-headers, authentication, error-handling, testing |
 | Add or change permissions / roles | authentication, security |
 | Add a retryable step (DB transaction, HTTP, Kafka, cache) | retry, error-handling, operation-events |
@@ -46,7 +47,7 @@ title: Python Standards — Index
 | Call another service over HTTP | async-concurrency, error-handling, retry, request-context-headers |
 | Add a model / query / migration | ../common/database-schema, persistence, type-safety, retry, testing |
 | Parallelise / fan-out work | async-concurrency, context-propagation, error-handling |
-| Add or change config | configuration, security |
+| Add or change config | configuration, security, ../common/local-development |
 | Write or fix tests only | testing, code-style |
 | Code review | code-style, type-safety, then the docs matching the files changed |
 | Dependency / build change | packaging-tooling |

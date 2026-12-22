@@ -29,6 +29,9 @@ deleted as a unit. Cross-cutting infrastructure lives in a small number of share
 ```
 {{service-name}}/
 ├── pom.xml
+├── .env / .env_secret.example   ← local variables; .env_secret is git-ignored (common/local-development.md)
+├── local/                       ← docker-compose.yml for local infra
+├── scripts/                     ← app/ and infra/ start, stop, restart, status
 ├── packaging/
 │   ├── docker/                  ← Dockerfile, Dockerfile.dockerignore, build-image.sh (container-image.md)
 │   ├── deployment/              ← Helm values per cloud/env + Argo CD applications (common/helm-deployment.md)

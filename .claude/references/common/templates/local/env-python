@@ -1,0 +1,26 @@
+# .env — every non-secret environment variable {{service-name}} reads, with local values (C-LOCAL-02).
+# Committed. Secrets go in .env_secret (git-ignored; template: .env_secret.example).
+# Keep in sync with core/settings.py fields and packaging/deployment extraEnv (C-LOCAL-04).
+
+# ---- service
+SERVER_PORT=8080
+FK_ENV=local
+LOG_LEVEL=DEBUG
+LOG_JSON=false
+
+# ---- database (local/docker-compose.yml) — DB__URL (with password) is in .env_secret
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME={{db}}
+DB_SCHEMA={{schema}}
+DB_USERNAME={{db}}_app
+DB_MIGRATION_USERNAME={{db}}_migrator
+
+# ---- security
+AUTH__ISSUER=http://localhost:8180/realms/dev
+AUTH__AUDIENCE={{service-name}}
+AUTH__JWKS_URL=http://localhost:8180/realms/dev/protocol/openid-connect/certs
+
+# ---- downstreams (WireMock locally)
+# WIREMOCK_PORT=9090
+# {{DOWNSTREAM}}__BASE_URL=http://localhost:${WIREMOCK_PORT}

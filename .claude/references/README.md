@@ -20,9 +20,11 @@ needs, and load only those.
 └── common/                       ← language-independent; linked from both INDEX files
     ├── helm-deployment.md        ← packaging/deployment (Helm values, Argo CD)
     ├── database-schema.md        ← packaging/sql (Liquibase, roles, grants)
+    ├── local-development.md      ← local/ Compose infra, .env/.env_secret, scripts/
     └── templates/
         ├── deployment/           ← copy-ready Helm value files, Argo CD Application, validate.sh
-        └── sql/                  ← copy-ready Liquibase changelogs and per-object SQL files
+        ├── sql/                  ← copy-ready Liquibase changelogs and per-object SQL files
+        └── local/                ← docker-compose, .env templates, app/infra scripts
 ```
 
 ## Loading protocol (for skills and agents)

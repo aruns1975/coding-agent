@@ -116,6 +116,9 @@ during `sync` unless the user asked for that change explicitly.
 - **Mandatory feature toggle.** Virtual threads, probes, metrics and similar are never mapped.
   Flag them as a standards violation in the app instead (C-HELM-05).
 - **Org-wide variables.** `FK_ENV` and `OTEL_*` are always present.
+- **Key parity with local files (C-LOCAL-04).** `.env` keys (except infra-only ones like `DB_HOST`)
+  match `extraEnv`. `.env_secret.example` keys (except `POSTGRES_PASSWORD`) match the
+  `externalSecrets` data keys. Report any mismatch.
 
 ## Verify (every mode)
 

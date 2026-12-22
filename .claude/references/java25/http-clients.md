@@ -65,11 +65,11 @@ class HttpClientsConfig {
 spring:
   http:
     clients:
-      connect-timeout: ${HTTP_CONNECT_TIMEOUT:2s}
+      connect-timeout: ${HTTP_CONNECT_TIMEOUT}
     serviceclient:
       {{downstream}}:
-        base-url: ${DOWNSTREAM_BASE_URL:http://localhost:9090}   # rename DOWNSTREAM_ to the service, e.g. CARRIER_
-        read-timeout: ${DOWNSTREAM_READ_TIMEOUT:5s}
+        base-url: ${DOWNSTREAM_BASE_URL}   # rename DOWNSTREAM_ to the service, e.g. CARRIER_
+        read-timeout: ${DOWNSTREAM_READ_TIMEOUT}
 ```
 
 ## Examples

@@ -32,7 +32,7 @@ Operation outcomes are logged by one listener, not by hand.
 | ID | Level | Rule |
 |---|---|---|
 | J-OBS-01 | MUST | Log through SLF4J (`@Slf4j`). Never concatenate strings. |
-| J-OBS-02 | MUST | Emit structured JSON in deployed environments: `logging.structured.format.console: ${LOG_FORMAT:ecs}`, with `service.version`/`environment` set. |
+| J-OBS-02 | MUST | Emit structured JSON: `logging.structured.format.console: ${LOG_FORMAT}` (`ecs`), with `service.version`/`environment` set. |
 | J-OBS-03 | MUST | The context fields in the table come only from the MDC (filters, interceptors). Never add `requestId`, `tenantId`, etc. by hand. |
 | J-OBS-04 | MUST | Levels: `ERROR` = needs human action, `WARN` = degraded but handled, `INFO` = business milestones, `DEBUG` = diagnostics. Filters/interceptors log at `DEBUG`. |
 | J-OBS-05 | MUST NOT | Log secrets, tokens, request/response bodies, `@EventKey` payloads or PII (emails, phone numbers, names, addresses). IDs only. |
@@ -118,18 +118,18 @@ class OperationOutcomeLogger {
 logging:
   structured:
     format:
-      console: ${LOG_FORMAT:ecs}        # set LOG_FORMAT= (empty) locally for plain text
+      console: ${LOG_FORMAT}            # ecs
     ecs:
       service:
-        version: ${APP_VERSION:unknown}
-        environment: ${FK_ENV:local}         # org-wide env name, set by Helm
+        version: ${APP_VERSION}
+        environment: ${FK_ENV}         # org-wide env name, set by Helm
   level:
-    root: ${LOG_LEVEL_ROOT:INFO}
-    {{base.package}}: ${LOG_LEVEL_APP:INFO}
+    root: ${LOG_LEVEL_ROOT}
+    {{base.package}}: ${LOG_LEVEL_APP}
 
 management:
   server:
-    port: ${MANAGEMENT_PORT:8081}
+    port: ${MANAGEMENT_PORT}
   endpoints:
     web:
       exposure:

@@ -122,6 +122,7 @@ resources:
 extraEnv:
   FK_ENV: __OVERRIDE_PER_ENV__
   LOG_LEVEL: INFO
+  LOG_JSON: "true"
   OTEL_EXPORTER_OTLP_ENDPOINT: http://opentelemetry-collector.telemetry:4317
   OTEL_SERVICE_NAME: "{{service-name}}"
   OTEL_TRACES_SAMPLER: traceidratio
