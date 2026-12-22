@@ -28,6 +28,7 @@ Preview features (`--enable-preview`) are **not** allowed in production code unl
 | [context-propagation.md](context-propagation.md) | CTX | `ScopedValue` request context, filter, outbound headers | new service / cross-thread context |
 | [http-clients.md](http-clients.md) | HTTP | `@HttpExchange` interfaces, `@ImportHttpServices`, timeouts | calling other services |
 | [persistence-jpa.md](persistence-jpa.md) | JPA | Entities, repositories, transactions, N+1 | database work |
+| [../common/integration-testing.md](../common/integration-testing.md) | IT | Standalone `integration-tests/` project: Cucumber JVM + Gherkin, end to end against a running service | acceptance / end-to-end tests |
 | [../common/local-development.md](../common/local-development.md) | LOCAL | Docker Compose infra, `.env` / `.env_secret`, app and infra start/stop/restart/status scripts | new service / new dependency / new env var |
 | [../common/database-schema.md](../common/database-schema.md) | SQL | Liquibase SQL in `packaging/sql`: types, sequences, tables, indexes, FKs, roles and grants | any schema change |
 | [observability.md](observability.md) | OBS | Standard log fields, constant messages, outcome logging, metrics, health probes | always for services |
@@ -51,6 +52,7 @@ Preview features (`--enable-preview`) are **not** allowed in production code unl
 | Parallelise / fan-out work | concurrency, task-executor, error-handling |
 | Add a cross-thread concern (MDC, security, metrics) | task-executor, context-propagation |
 | Add or change config | configuration, security, ../common/local-development |
+| Write end-to-end / acceptance (Cucumber) tests | ../common/integration-testing |
 | Write or fix tests only | testing, code-style |
 | Code review | code-style, then the docs matching the files changed |
 | Dependency / build change | maven-build |

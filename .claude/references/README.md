@@ -21,10 +21,12 @@ needs, and load only those.
     ├── helm-deployment.md        ← packaging/deployment (Helm values, Argo CD)
     ├── database-schema.md        ← packaging/sql (Liquibase, roles, grants)
     ├── local-development.md      ← local/ Compose infra, .env/.env_secret, scripts/
+    ├── integration-testing.md    ← integration-tests/ standalone Cucumber + Gherkin project
     └── templates/
         ├── deployment/           ← copy-ready Helm value files, Argo CD Application, validate.sh
         ├── sql/                  ← copy-ready Liquibase changelogs and per-object SQL files
-        └── local/                ← docker-compose, .env templates, app/infra scripts
+        ├── local/                ← docker-compose, .env templates, app/infra scripts
+        └── integration-tests/    ← standalone Cucumber JVM project (pom, suite, support, steps, example feature)
 ```
 
 ## Loading protocol (for skills and agents)

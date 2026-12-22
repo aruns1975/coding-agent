@@ -42,6 +42,7 @@ reviewer never edits code. It writes one report and returns the verdict.
 | `packaging/docker/**` | container-image |
 | `packaging/deployment/**` | ../common/helm-deployment |
 | `.env`, `.env_secret.example`, `local/**`, `scripts/**`, `.gitignore` | ../common/local-development |
+| `integration-tests/**` | ../common/integration-testing |
 
 If `documentation/design/` exists, also read the LLD sections and the `E`/`R`/`IF` entries for the
 use cases the change touches. If `documentation/requirement/` exists, read the `SC` list for those

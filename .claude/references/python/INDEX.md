@@ -28,6 +28,7 @@ title: Python Standards — Index
 | [async-concurrency.md](async-concurrency.md) | ASYNC | asyncio, `TaskGroup`, timeouts, blocking calls, `contextvars` | async / parallel work |
 | [observability.md](observability.md) | OBS | Standard log fields (same as Java), constant events, outcome logging, metrics, health | always for services |
 | [persistence.md](persistence.md) | DB | SQLAlchemy 2.x async, sessions, repositories | database work |
+| [../common/integration-testing.md](../common/integration-testing.md) | IT | Standalone `integration-tests/` project: Cucumber JVM + Gherkin, end to end against a running service | acceptance / end-to-end tests |
 | [../common/local-development.md](../common/local-development.md) | LOCAL | Docker Compose infra, `.env` / `.env_secret`, app and infra start/stop/restart/status scripts | new service / new dependency / new env var |
 | [../common/database-schema.md](../common/database-schema.md) | SQL | Liquibase SQL in `packaging/sql`: types, sequences, tables, indexes, FKs, roles and grants | any schema change |
 | [testing.md](testing.md) | TEST | pytest, fixtures, parametrize, API tests, coverage | writing tests |
@@ -48,6 +49,7 @@ title: Python Standards — Index
 | Add a model / query / migration | ../common/database-schema, persistence, type-safety, retry, testing |
 | Parallelise / fan-out work | async-concurrency, context-propagation, error-handling |
 | Add or change config | configuration, security, ../common/local-development |
+| Write end-to-end / acceptance (Cucumber) tests | ../common/integration-testing |
 | Write or fix tests only | testing, code-style |
 | Code review | code-style, type-safety, then the docs matching the files changed |
 | Dependency / build change | packaging-tooling |
