@@ -1,0 +1,119 @@
+---
+id: python/configuration
+title: Configuration
+code: CFG
+load_when: adding/changing settings, environment variables, or secrets
+related: [python/security, python/fastapi-api]
+---
+
+# Configuration
+
+Twelve-factor: every environment-specific value comes from an environment variable. Settings are
+loaded once into a typed, validated `pydantic-settings` model and injected wherever needed.
+
+## Rules
+
+| ID | Level | Rule |
+|---|---|---|
+| PY-CFG-01 | MUST | Read all configuration through one `Settings(BaseSettings)` class in `core/settings.py`. |
+| PY-CFG-02 | MUST NOT | Call `os.environ`/`os.getenv` outside `core/settings.py`. |
+| PY-CFG-03 | MUST | Secrets are `SecretStr` fields with **no default**, so startup fails if one is missing. Call `.get_secret_value()` only where the secret is used. |
+| PY-CFG-04 | MUST | Expose settings through a cached `get_settings()` and inject it with `Depends(get_settings)` in routes. Tests override it via `app.dependency_overrides`. |
+| PY-CFG-05 | MUST | Use typed fields: `int`, `float` seconds for timeouts, `HttpUrl`/`AnyUrl` for URLs, `StrEnum`/`Literal` for modes. Never parse strings by hand. |
+| PY-CFG-06 | SHOULD | Group related settings into nested models and set `env_nested_delimiter="__"` (`DB__POOL_SIZE` → `db.pool_size`). |
+| PY-CFG-07 | SHOULD | Use a `.env` file **only** for local development. Never commit it. Commit `.env.example` with dummy values. |
+| PY-CFG-08 | MUST | Defaults must be safe for local dev and never point at shared or production resources. |
+
+## Template — `core/settings.py`
+
+```python
+"""Application settings loaded from the environment."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import BaseModel, Field, HttpUrl, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class DatabaseSettings(BaseModel):
+    url: SecretStr                                   # e.g. postgresql+asyncpg://user:pass@host/db
+    pool_size: int = Field(default=10, ge=1, le=100)
+    echo: bool = False
+
+
+class {{Downstream}}Settings(BaseModel):
+    base_url: HttpUrl = HttpUrl("http://localhost:9090")
+    timeout_seconds: float = Field(default=5.0, gt=0)
+
+
+class AuthSettings(BaseModel):
+    issuer: HttpUrl
+    audience: str
+    jwks_url: HttpUrl
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",                 # local dev only (PY-CFG-07)
+        env_nested_delimiter="__",
+        extra="ignore",
+    )
+
+    service_name: str = "{{service-name}}"
+    version: str = "0.1.0"
+    environment: Literal["local", "dev", "qa", "prod"] = "local"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_json: bool = True
+
+    db: DatabaseSettings
+    auth: AuthSettings
+    {{downstream}}: {{Downstream}}Settings = {{Downstream}}Settings()
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]  # required fields come from env
+```
+
+## Template — `.env.example`
+
+```dotenv
+ENVIRONMENT=local
+LOG_JSON=false
+DB__URL=postgresql+asyncpg://app:app@localhost:5432/{{db}}
+AUTH__ISSUER=http://localhost:8180/realms/dev
+AUTH__AUDIENCE={{service-name}}
+AUTH__JWKS_URL=http://localhost:8180/realms/dev/protocol/openid-connect/certs
+{{DOWNSTREAM}}__BASE_URL=http://localhost:9090
+```
+
+## Examples
+
+### PY-CFG-02/04 — Injected settings
+
+```python
+# ❌
+TIMEOUT = float(os.getenv("CARRIER_TIMEOUT", "5"))
+```
+
+```python
+# ✅
+SettingsDep = Annotated[Settings, Depends(get_settings)]
+
+def get_carrier_client(settings: SettingsDep, http: HttpClientDep) -> CarrierClient:
+    return CarrierClient(http, settings.carrier)
+```
+
+### Test override
+
+```python
+app.dependency_overrides[get_settings] = lambda: Settings(db=DatabaseSettings(url=SecretStr("sqlite+aiosqlite://")))
+```
+
+## Review checklist
+
+- [ ] PY-CFG-02 No `os.getenv` outside settings.
+- [ ] PY-CFG-03 Secrets are `SecretStr` without defaults.
+- [ ] PY-CFG-05 Timeouts and URLs are typed.
+- [ ] PY-CFG-07 `.env` is git-ignored and `.env.example` is updated.
