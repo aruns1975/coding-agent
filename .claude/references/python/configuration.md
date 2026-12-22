@@ -23,6 +23,8 @@ loaded once into a typed, validated `pydantic-settings` model and injected where
 | PY-CFG-06 | SHOULD | Group related settings into nested models and set `env_nested_delimiter="__"` (`DB__POOL_SIZE` → `db.pool_size`). |
 | PY-CFG-07 | SHOULD | Use a `.env` file **only** for local development. Never commit it. Commit `.env.example` with dummy values. |
 | PY-CFG-08 | MUST | Defaults must be safe for local dev and never point at shared or production resources. |
+| PY-CFG-09 | MUST | PY-CFG-02 is enforced by ruff's banned-API rule (`TID251` on `os.getenv`/`os.environ`, `packaging-tooling.md`), so a violation fails CI. Never add a per-file ignore for it. |
+| PY-CFG-10 | MUST | The environment name comes from the org-wide `FK_ENV` variable (set by Helm), not from a service-specific variable. |
 
 ## Template — `core/settings.py`
 
@@ -47,10 +49,14 @@ class {{Downstream}}Settings(BaseModel):
     timeout_seconds: float = Field(default=5.0, gt=0)
 
 
-class AuthSettings(BaseModel):
+class AuthSettings(BaseModel):                       # authentication.md (PY-AUTH-03)
     issuer: HttpUrl
     audience: str
     jwks_url: HttpUrl
+    tenant_claim: str = "tenant_id"
+    roles_claim: str = "roles"
+    client_id_claim: str = "azp"
+    service_scope: str = "internal-service"
 
 
 class Settings(BaseSettings):
@@ -79,7 +85,7 @@ def get_settings() -> Settings:
 ## Template — `.env.example`
 
 ```dotenv
-ENVIRONMENT=local
+FK_ENV=local
 LOG_JSON=false
 DB__URL=postgresql+asyncpg://app:app@localhost:5432/{{db}}
 AUTH__ISSUER=http://localhost:8180/realms/dev
@@ -113,7 +119,7 @@ app.dependency_overrides[get_settings] = lambda: Settings(db=DatabaseSettings(ur
 
 ## Review checklist
 
-- [ ] PY-CFG-02 No `os.getenv` outside settings.
+- [ ] PY-CFG-02/09 No `os.getenv`/`os.environ`. Ruff `TID251` is enabled with no ignores.
 - [ ] PY-CFG-03 Secrets are `SecretStr` without defaults.
 - [ ] PY-CFG-05 Timeouts and URLs are typed.
 - [ ] PY-CFG-07 `.env` is git-ignored and `.env.example` is updated.

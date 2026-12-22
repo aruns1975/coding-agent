@@ -18,7 +18,7 @@ This doc covers what tooling can't: naming, module shape, docstrings and depende
 | PY-STYLE-01 | MUST | Code passes `ruff format --check` and `ruff check` with the project config. No per-line `noqa` without a reason comment. |
 | PY-STYLE-02 | MUST | Modules/functions/variables `snake_case`, classes `PascalCase`, constants `UPPER_SNAKE_CASE`, private names `_leading_underscore`. |
 | PY-STYLE-03 | MUST | Name by role: `*_router.py`/`router`, `*Service`, `*Repository`, `*Client`, `*Settings`, schemas `*Request`/`*Response`. |
-| PY-STYLE-04 | MUST | Use absolute imports from the package root (`from app.shipment.service import …`). No relative `..` imports across features. |
+| PY-STYLE-04 | MUST | Use absolute imports from the package root (`from {{package}}.shipment.service import …`). No relative `..` imports across features. |
 | PY-STYLE-05 | MUST NOT | Use wildcard imports or module-level side effects (network/DB calls at import time). |
 | PY-STYLE-06 | MUST | Inject dependencies through `__init__` (classes) or FastAPI `Depends` (routes). Don't instantiate collaborators inside methods. |
 | PY-STYLE-07 | MUST | Public modules, classes and functions have a one-line docstring (Google style when params need explaining). |
@@ -52,7 +52,7 @@ class ShipmentService:
     async def get(self, shipment_id: str) -> Shipment:
         shipment = await self._repository.get(shipment_id)
         if shipment is None:
-            raise NotFoundError("shipment", shipment_id)
+            raise AppError.not_found("shipment", shipment_id)
         return shipment
 ```
 
@@ -83,9 +83,9 @@ def can_dispatch(s: Shipment, now: datetime) -> bool:
 
 import uuid
 
-from app.common.errors import NotFoundError
-from app.{{feature}}.models import {{Entity}}
-from app.{{feature}}.repository import {{Entity}}Repository
+from {{package}}.common.errors import AppError
+from {{package}}.{{feature}}.models import {{Entity}}
+from {{package}}.{{feature}}.repository import {{Entity}}Repository
 
 
 class {{Feature}}Service:
@@ -95,10 +95,10 @@ class {{Feature}}Service:
         self._repository = repository
 
     async def get(self, entity_id: uuid.UUID) -> {{Entity}}:
-        """Return the {{entity}} or raise NotFoundError."""
+        """Return the {{entity}} or raise AppError(NOT_FOUND)."""
         entity = await self._repository.get(entity_id)
         if entity is None:
-            raise NotFoundError("{{entity}}", entity_id)
+            raise AppError.not_found("{{entity}}", entity_id)
         return entity
 ```
 

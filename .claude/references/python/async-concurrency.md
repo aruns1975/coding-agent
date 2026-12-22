@@ -21,7 +21,7 @@ downstreams is bounded.
 | PY-ASYNC-03 | MUST | Bound fan-out to downstreams with `asyncio.Semaphore`. |
 | PY-ASYNC-04 | MUST NOT | Call blocking I/O (`requests`, `time.sleep`, sync DB drivers, large file reads) in `async def`. Use async libs or `await asyncio.to_thread(fn, …)`. |
 | PY-ASYNC-05 | MUST | Handle `TaskGroup` failures with `except*` (they arrive as an `ExceptionGroup`) and map them to one `AppError`. |
-| PY-ASYNC-06 | MUST | Use `contextvars` for request-scoped data (correlation ID). Tasks and `to_thread` copy the context automatically. |
+| PY-ASYNC-06 | MUST | Request-scoped data lives in `contextvars` (`context-propagation.md`). `TaskGroup`, `create_task` and `to_thread` copy it. `run_in_executor` does not, so it is banned (PY-CTX-05). |
 | PY-ASYNC-07 | MUST | Share one `httpx.AsyncClient` per downstream, created in `lifespan` and closed on shutdown. |
 | PY-ASYNC-08 | MUST NOT | Use FastAPI `BackgroundTasks` for work that must not be lost. Use a durable queue (Kafka, Celery, etc.). |
 | PY-ASYNC-09 | MUST | Re-raise `asyncio.CancelledError`. Cleanup goes in `finally`. |
@@ -39,7 +39,7 @@ async def load_view(shipment_id: str) -> ShipmentView:
                 shipment_t = tg.create_task(shipments.get(shipment_id))
                 events_t = tg.create_task(tracking.events(shipment_id))
     except* (TimeoutError, httpx.TransportError) as eg:
-        raise DownstreamUnavailableError("Could not load shipment view") from eg
+        raise AppError(ErrorType.DOWNSTREAM_UNAVAILABLE, "Could not load shipment view") from eg
     return ShipmentView(shipment=shipment_t.result(), events=events_t.result())
 ```
 
@@ -85,12 +85,8 @@ from typing import Annotated
 import httpx
 from fastapi import Depends, FastAPI, Request
 
-from {{package}}.core.middleware import correlation_id_var
+from {{package}}.core.context import propagate_context
 from {{package}}.core.settings import Settings
-
-
-async def _propagate_context(request: httpx.Request) -> None:
-    request.headers["X-Correlation-Id"] = correlation_id_var.get()
 
 
 def build_client(base_url: str, timeout_s: float) -> httpx.AsyncClient:
@@ -98,7 +94,7 @@ def build_client(base_url: str, timeout_s: float) -> httpx.AsyncClient:
         base_url=base_url,
         timeout=httpx.Timeout(timeout_s, connect=2.0),
         limits=httpx.Limits(max_connections=100, max_keepalive_connections=20),
-        event_hooks={"request": [_propagate_context]},
+        event_hooks={"request": [propagate_context]},          # PY-CTX-06: the four context headers
     )
 
 
@@ -125,5 +121,6 @@ def get_{{downstream}}_http(request: Request) -> httpx.AsyncClient:
 - [ ] PY-ASYNC-02 Every external call has a timeout.
 - [ ] PY-ASYNC-03 Fan-out is bounded.
 - [ ] PY-ASYNC-04 No blocking calls inside `async def` (ruff `ASYNC` rules pass).
-- [ ] PY-ASYNC-07 HTTP clients are shared and closed in lifespan.
+- [ ] PY-ASYNC-07 HTTP clients are shared, closed in lifespan, and carry `propagate_context`.
+- [ ] PY-ASYNC-06 No `run_in_executor`. Retries only via `@retryable_step` (`retry.md`).
 - [ ] PY-ASYNC-09 `CancelledError` is not swallowed.

@@ -27,6 +27,8 @@ transaction boundary.
 | PY-DB-09 | MUST NOT | Interpolate values into SQL strings. Use bound parameters (`text("… :id")`, `.where(Model.id == id)`). |
 | PY-DB-10 | SHOULD | Add optimistic locking (`version_id_col`) on aggregates that are updated concurrently. |
 | PY-DB-11 | MUST | Index foreign keys and hot `WHERE`/`ORDER BY` columns in the same migration that introduces them. |
+| PY-DB-12 | MUST | Writes that must survive transient DB failures run in a retryable step that opens its own transaction (`async with sessions.begin()`), not in the request session (PY-RETRY-03/04). |
+| PY-DB-13 | MUST | Every query on tenant-owned tables filters by `require_tenant_id()` (PY-SEC-04). |
 
 ## Template — `core/db.py`
 
@@ -133,7 +135,7 @@ async def create(self, reference: str) -> {{Entity}}:
     try:
         await self._repository.commit()
     except IntegrityError as exc:
-        raise ConflictError("{{entity}} reference already exists") from exc
+        raise AppError(ErrorType.CONFLICT, "{{entity}} reference already exists") from exc
     return entity
 ```
 

@@ -18,7 +18,7 @@ in-process with `httpx`, and a small set of integration tests use real Postgres 
 | PY-TEST-01 | MUST | Use `pytest` with plain `assert`, fixtures and `pytest-asyncio` (`asyncio_mode = "auto"`). No `unittest.TestCase`. |
 | PY-TEST-02 | MUST | Name files `test_*.py` and functions `test_<unit>_<behaviour>`. Put unit tests in `tests/unit/` and integration tests in `tests/integration/` marked `@pytest.mark.integration`. |
 | PY-TEST-03 | MUST | Unit test services with hand-written fakes of their `Protocol` dependencies (see `type-safety.md`). Use `unittest.mock` only for third-party edges. |
-| PY-TEST-04 | MUST | API tests use `httpx.AsyncClient(transport=ASGITransport(app=app))` and replace dependencies with `app.dependency_overrides`. |
+| PY-TEST-04 | MUST | API tests use `httpx.AsyncClient(transport=ASGITransport(app=app))`, replace dependencies with `app.dependency_overrides`, and authenticate through `create_app(verifier=FakeVerifier(...))` (PY-AUTH-11). Outbound HTTP is mocked with `respx`. |
 | PY-TEST-05 | MUST | DB tests run against real Postgres (Testcontainers). No SQLite stand-in for Postgres behaviour. |
 | PY-TEST-06 | MUST | Structure tests as Arrange / Act / Assert, one behaviour per test. Use `@pytest.mark.parametrize` for input variations. |
 | PY-TEST-07 | MUST | Build test data with factory functions/fixtures (`make_shipment(**overrides)`), not copy-pasted literals. |
@@ -60,7 +60,7 @@ import uuid
 
 import pytest
 
-from {{package}}.common.errors import NotFoundError
+from {{package}}.common.errors import AppError, ErrorType
 from {{package}}.{{feature}}.service import {{Feature}}Service
 from tests.factories import make_{{entity}}
 from tests.fakes import InMemory{{Entity}}Repository
@@ -81,8 +81,9 @@ async def test_get_returns_existing_{{entity}}() -> None:
 async def test_get_raises_not_found_when_missing() -> None:
     service = {{Feature}}Service(InMemory{{Entity}}Repository([]))
 
-    with pytest.raises(NotFoundError):
+    with pytest.raises(AppError) as exc_info:
         await service.get(uuid.uuid4())
+    assert exc_info.value.type is ErrorType.NOT_FOUND
 ```
 
 ## Template — API test

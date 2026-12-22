@@ -3,20 +3,20 @@ id: python/security
 title: Security Basics
 code: SEC
 load_when: handling auth, user input, secrets, files/URLs/subprocesses, deserialisation, or adding dependencies
-related: [python/configuration, python/fastapi-api, python/observability]
+related: [python/authentication, python/configuration, python/fastapi-api, python/observability]
 ---
 
 # Security Basics
 
 Baseline secure-coding rules for every Python service. Auth is stateless JWT bearer tokens,
-validated against the issuer's JWKS. Secrets come only from the environment or a secret manager.
+validated against the issuer's JWKS. The middleware, `Caller` and `@requires` are in `authentication.md`. Secrets come only from the environment or a secret manager.
 
 ## Rules
 
 | ID | Level | Rule |
 |---|---|---|
 | PY-SEC-01 | MUST | Secrets come from env vars or a secret manager as `SecretStr` (PY-CFG-03). Never commit them, never default them. |
-| PY-SEC-02 | MUST | Authenticate every `/api` route through a shared dependency that verifies the JWT signature, `exp`, `iss`, `aud` and an allow-listed `alg`. |
+| PY-SEC-02 | MUST | Authenticate every `/api` route per `authentication.md`: the middleware verifies signature, `exp`, `iss`, `aud` and an allow-listed `alg`, and the router depends on `require_caller`. |
 | PY-SEC-03 | MUST | Authorise in the service for domain rules (ownership, roles). Route-level auth alone is not enough. |
 | PY-SEC-04 | MUST | Enforce tenant isolation: every query on tenant data filters by the tenant from the **verified** token. |
 | PY-SEC-05 | MUST | Validate all input with Pydantic constraints (PY-API-06). Cap string, list and upload sizes. |
@@ -27,55 +27,6 @@ validated against the issuer's JWKS. Secrets come only from the environment or a
 | PY-SEC-10 | MUST | Keep ruff `S` (bandit) rules enabled. Suppressions need a justification comment. |
 | PY-SEC-11 | MUST | Scan dependencies in CI (`uvx pip-audit` or the org scanner). Fix critical/high findings before release. |
 | PY-SEC-12 | SHOULD | Use `secrets.token_urlsafe` for tokens and `hmac.compare_digest` for secret comparisons. |
-
-## Template — JWT auth dependency (PyJWT)
-
-```python
-# core/auth.py
-from dataclasses import dataclass
-from typing import Annotated
-
-import jwt
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-
-from {{package}}.core.settings import get_settings
-
-_bearer = HTTPBearer(auto_error=False)
-_settings = get_settings()
-_jwks = jwt.PyJWKClient(str(_settings.auth.jwks_url), cache_keys=True)
-
-
-@dataclass(frozen=True, slots=True)
-class Principal:
-    subject: str
-    tenant_id: str
-    roles: frozenset[str]
-
-
-def get_principal(
-    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
-) -> Principal:
-    if creds is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, headers={"WWW-Authenticate": "Bearer"})
-    try:
-        key = _jwks.get_signing_key_from_jwt(creds.credentials).key
-        claims = jwt.decode(
-            creds.credentials,
-            key,
-            algorithms=["RS256"],                  # PY-SEC-02: allow-list
-            audience=_settings.auth.audience,
-            issuer=str(_settings.auth.issuer),
-        )
-    except jwt.PyJWTError:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, headers={"WWW-Authenticate": "Bearer"}) from None
-    return Principal(claims["sub"], claims["tenant_id"], frozenset(claims.get("roles", [])))
-
-
-PrincipalDep = Annotated[Principal, Depends(get_principal)]
-```
-
-Apply it to all API routes: `app.include_router(router, prefix="/api/v1", dependencies=[Depends(get_principal)])`.
 
 ## Examples
 
@@ -88,7 +39,7 @@ return await repo.get(shipment_id)
 
 ```python
 # ✅
-return await repo.get_for_tenant(shipment_id, tenant_id=principal.tenant_id)
+return await repo.get_for_tenant(shipment_id, tenant_id=require_tenant_id())   # PY-HDR-08
 ```
 
 ### PY-SEC-06 — Paths and subprocesses
@@ -103,7 +54,7 @@ subprocess.run(f"convert {path} out.pdf", shell=True)
 # ✅
 path = (BASE_DIR / user_filename).resolve()
 if not path.is_relative_to(BASE_DIR):
-    raise ValidationFailedError("Invalid file name")
+    raise AppError(ErrorType.VALIDATION_FAILED, "Invalid file name")
 subprocess.run(["convert", str(path), "out.pdf"], check=True, timeout=30)
 ```
 

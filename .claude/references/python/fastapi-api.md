@@ -3,7 +3,7 @@ id: python/fastapi-api
 title: FastAPI REST API Design
 code: API
 load_when: adding or changing HTTP endpoints, request/response schemas, or dependencies
-related: [python/error-handling, python/project-structure, python/testing]
+related: [python/request-context-headers, python/authentication, python/error-handling, python/project-structure, python/testing]
 ---
 
 # FastAPI REST API Design
@@ -27,6 +27,7 @@ Resource-oriented JSON. Contracts are Pydantic models, dependencies are declared
 | PY-API-09 | MUST | Response models set `model_config = ConfigDict(from_attributes=True)` when built from ORM objects. Use `extra="forbid"` on request models. |
 | PY-API-10 | SHOULD | Give every route `summary=` and `tags=`. Document error responses with `responses={404: {...}}`. |
 | PY-API-11 | MUST NOT | Expose ORM models, internal IDs or stack traces. |
+| PY-API-12 | MUST | `/api` routers are mounted with `dependencies=[Depends(require_caller), Depends(context_headers)]`. Routes never declare `Header()` for context headers, or take tenant/user from a body, path or query (`request-context-headers.md`). |
 
 ## Template — `schemas.py`
 

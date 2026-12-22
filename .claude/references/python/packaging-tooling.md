@@ -55,6 +55,7 @@ dev = [
     "pytest-asyncio>=0.24",
     "pytest-cov>=5.0",
     "testcontainers[postgres]>=4.8",
+    "respx>=0.21",
 ]
 
 [build-system]
@@ -86,12 +87,20 @@ select = [
     "T20",           # print
     "S",             # bandit security
     "ASYNC",         # async pitfalls
+    "TID",           # banned APIs below
     "RUF",
 ]
 ignore = []
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"os.getenv".msg = "PY-CFG-02: read configuration through Settings"
+"os.environ".msg = "PY-CFG-02: read configuration through Settings"
+"jwt.decode".msg = "PY-AUTH-01: only core/auth.py verifies tokens"
+"tenacity.retry".msg = "PY-RETRY-01: use common.retry.retryable_step"
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]   # assert allowed in tests
+"src/{{package}}/core/auth.py" = ["TID251"]   # the one place that decodes JWTs
 
 # ---------- mypy ----------
 [tool.mypy]
